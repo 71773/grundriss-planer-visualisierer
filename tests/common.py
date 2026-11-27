@@ -2,7 +2,7 @@ import json,os,asyncio
 from playwright.async_api import async_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT=os.path.join(ROOT,'test-output')+'/'
-DBG='file://'+OUT+'dbg.html'
+DBG='file://'+os.environ.get('DBGF',OUT+'dbg.html')
 FIX=os.path.join(ROOT,'tests','fixtures','projekt_v47_kopie.json')
 K="localStorage.getItem('grundriss-yarl-v1')"
 async def ST(pg):
