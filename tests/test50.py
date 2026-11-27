@@ -1,0 +1,81 @@
+import asyncio,json,sys,os,subprocess,re
+sys.path.insert(0,os.path.dirname(__file__))
+from common import *
+def pdftxt(p):return subprocess.run(['pdftotext','-layout',p,'-'],capture_output=True,text=True).stdout
+def pages(p):return int(re.search(r'Pages:\s+(\d+)',subprocess.run(['pdfinfo',p],capture_output=True,text=True).stdout).group(1))
+async def main():
+  async with async_playwright() as p:
+    b=await browser(p);ctx=await b.new_context(viewport={'width':1440,'height':900},accept_downloads=True);pg=await ctx.new_page();pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append(str(e)))
+    await pg.goto(DBG);await pg.evaluate("s=>{localStorage.clear();localStorage.setItem('grundriss-yarl-v1',s)}",open(FIX).read());await pg.goto(DBG);await pg.wait_for_timeout(700)
+    scr,click,fill,zoom=helpers(pg)
+    async def setsel(sel,v):
+        await pg.evaluate("([s,v])=>{const e=document.querySelector(s);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",[sel,v]);await pg.wait_for_timeout(250)
+    async def pdf(name):
+        await pg.wait_for_timeout(600);await pg.emulate_media(media='print');await pg.pdf(path=OUT+name,prefer_css_page_size=True,print_background=True);await pg.emulate_media(media='screen');await pg.click('#pvc')
+    print('== 1 V4.7-Entwurf geladen ==',await pg.evaluate("()=>[__t.getState().og.length,__t.getState().EG.lights.length,__t.LOADERR]"))
+    print('== 2 Klimagerät platzieren, Raum bestätigen ==')
+    await pg.click('[data-floor=OG]');await zoom(30,8,24,18);await pg.click('[data-tool=equip]');await pg.click('[data-eq=acin]');await click(33,10.45);await pg.click('[data-act=acok]')
+    await setsel('[data-clim="R:glaze"]','single');r=await pg.evaluate("()=>{const f=__t.cur(),o=__t.selObj(),z=__t.zonesOf(f).find(q=>q.id===o.zone),R=__t.coolRes(f,'OG',z);return[o.code,z.code,Math.round(R.W),Math.round(R.lo),Math.round(R.hi),R.U.map(u=>u.n)]}")
+    print('  ',r[0],'Zone',r[1],'Kühllast',r[2],'W (Spanne',r[3],'–',r[4],') offen:',r[5])
+    print('== 3 Angebote vergleichen ==')
+    for d in [('Abans','Inverter 12000','btu','12000','3000','13600','1050'),('Singer','Inverter 18000','btu','18000','','','')]:
+        await pg.locator('[data-act=ofnew]:visible').first.click();await pg.fill('#ofD',d[0]);await pg.fill('#ofM',d[1]);await pg.select_option('#ofU',d[2]);await pg.fill('#ofC',d[3]);await pg.fill('#ofMin',d[4]);await pg.fill('#ofMax',d[5]);await pg.fill('#ofP',d[6]);await pg.click('#ofOk');await pg.wait_for_timeout(250)
+    fits=await pg.evaluate("()=>{const f=__t.cur(),o=__t.selObj(),z=__t.zonesOf(f).find(q=>q.id===o.zone),R=__t.coolRes(f,'OG',z);return __t.getState().offers.map(of=>[of.model,__t.offerFit(of,R).t])}");print('  ',fits)
+    sid=await pg.evaluate("()=>__t.getState().offers[1].id");await pg.click(f'[name=acm][value="{sid}"]');await pg.wait_for_timeout(200)  # bewusst Modell ohne Aufnahmeleistung
+    await pg.click('[data-act=acout]');await click(41.9,6)
+    print('== 4 Wandansicht öffnen und vormerken ==')
+    await pg.click('[data-tool=elev]');await click(33,10.55);await pg.wait_for_timeout(250);await pg.click('#evM');await pg.wait_for_timeout(150);await pg.keyboard.press('Escape')
+    print('== 5 PV-Vorbereitung, Verbraucher ==')
+    await pg.click('[data-tool=pv]');await zoom(20,15,46,36);await pg.click('[data-pvt=area]')
+    for q in [(25.5,.5),(41.4,.5),(41.4,10.6),(25.5,10.6),(25.5,.5)]:await click(*q)
+    await pg.click('[data-pvt=obst]')
+    for q in [(36,2),(39,2),(39,5),(36,5),(36,2)]:await click(*q)
+    await pg.fill('[data-pvf=name]','Wassertank');await pg.dispatch_event('[data-pvf=name]','change')
+    await pg.click('[data-pvt=inv]');await click(28,14);await pg.click('[data-pvt=bat]');await click(30,14);await pg.click('[data-pvt=route]');await click(33,10.4);await click(29,13.5);await pg.keyboard.press('Enter')
+    st=await ST(pg);v=st['og'][st['ogi']];print('   PV-Objekte:',[(x['t'],x['code'],x.get('name')) for x in v['pv']])
+    net=await pg.evaluate("()=>{const f=__t.cur(),a=f.pv.find(x=>x.t==='area');return __t.pvNet(f,a)}");print('   Dachfläche',round(net['A'],2),'m² − Hindernis',round(net['ob'],2),'m² = nutzbar',round(net['net'],2),'m²')
+    await pg.screenshot(path=OUT+'t50_pv.png')
+    # Verbraucher: Steckdose unbenutzt, Ventilator mit Notstrom, Klimagerät mit Notstrom
+    await pg.click('[data-tool=equip]');await pg.click('[data-eq=fan]');await pg.click('[data-pm=one]');await click(33,5.5);await pg.check('[data-eqf=backup]');await pg.fill('[data-eqf=hrs]','21-6');await pg.dispatch_event('[data-eqf=hrs]','change')
+    await pg.click('[data-eq=socket]');await click(27,10.5)
+    await pg.evaluate("()=>{const f=__t.cur(),a=f.apps.find(x=>x.t==='acin');__t.S.sel={k:'app',id:a.id};__t.renderAll()}");await pg.check('[data-eqf=backup]')
+    await pg.click('[data-tool=pv]');await pg.click('[data-act=cons]');await pg.wait_for_timeout(200)
+    t=await pg.inner_text('#modal .box');print('   Verbraucherliste:',' | '.join([l for l in t.split('\n') if 'OG-' in l or 'Szenario' in l or 'Alle' in l][:12]))
+    await pg.screenshot(path=OUT+'t50_verbraucher.png');await pg.keyboard.press('Escape')
+    print('== 6 Planstand speichern ==')
+    await pg.click('#filebtn');await pg.click('#f8');await pg.fill('#snN','Variante B – an Architekt gesendet');await pg.click('#snS');await pg.wait_for_timeout(200);await pg.keyboard.press('Escape')
+    sn=await pg.evaluate("()=>__t.snaps()[0]");print('   gespeichert:',sn['name'],sn['hash'])
+    # danach weiterzeichnen: Angebotsauswahl ändern und Klimagerät verschieben (darf im versendeten Stand nicht erscheinen)
+    oid=await pg.evaluate("()=>__t.getState().offers[0].id")
+    await pg.click('[data-tool=equip]');await pg.evaluate("()=>{const f=__t.cur(),a=f.apps.find(x=>x.t==='acin');__t.S.sel={k:'app',id:a.id};__t.renderAll()}");await pg.click(f'[name=acm][value="{oid}"]');await pg.keyboard.press('ArrowLeft');await pg.keyboard.press('ArrowLeft')
+    print('== 7 Exporthinweise und «Im Plan anzeigen» ==')
+    await pg.click('#filebtn');await pg.click('#f9');await pg.wait_for_timeout(300);await pg.select_option('#pkS',sn['id']);await pg.wait_for_timeout(250)
+    h=await pg.inner_text('#pkH');print('   Planstand-Hinweise:',h.replace('\n',' | ')[:400])
+    await pg.select_option('#pkS','');await pg.wait_for_timeout(250);h2=await pg.inner_text('#pkH');print('   Arbeitsstand-Hinweise:',h2.replace('\n',' | ')[:300])
+    await pg.screenshot(path=OUT+'t50_paket_dialog.png')
+    btn=pg.locator('[data-hgo]').first
+    if await btn.count():
+        await btn.click();await pg.wait_for_timeout(300);print('   «Im Plan anzeigen» → markiert:',await pg.evaluate("()=>{const o=__t.selObj();return[__t.S.floor,__t.S.sel&&__t.S.sel.k,o&&o.code]}"))
+    print('== 8 PDF Übergabepaket aus dem Planstand ==')
+    for lang in ['de','en','ta']:
+        await pg.click('#filebtn');await pg.click('#f9');await pg.wait_for_timeout(250);await pg.select_option('#pkS',sn['id']);await pg.click(f'#pkL [data-l={lang}]')
+        await pg.check('[data-sh=cons]');await pg.click('#pkGo');await pdf(f'paket_{lang}.pdf')
+        T=pdftxt(OUT+f'paket_{lang}.pdf');N=pages(OUT+f'paket_{lang}.pdf');stamp=len(re.findall(sn['hash'],T))
+        print(f'   {lang}: Seiten {N} | Planstand-Prüfsumme auf {stamp} Seiten | OG-KI01 {"OG-KI01" in T} | Modell im versendeten Stand: 18000 {"Inverter 18000" in T}, 12000 {"Inverter 12000" in T} | Fragen/Wasser/PV im Plan: {"OG-PV01" in T}')
+    T=pdftxt(OUT+'paket_de.pdf')
+    for key in ['Hausübersicht','Grundriss','Wandansicht','Beleuchtungsplan','Klimaliste','Material- und Komponentenliste','Verbraucher','Aufnahmeleistung fehlt','Geräte und Anschlüsse']:print('   enthält',key+':',key in T)
+    subprocess.run(['pdftoppm','-r','60','-png',OUT+'paket_de.pdf',OUT+'pk'])
+    print('== 9 JSON exportieren und erneut öffnen ==')
+    before=json.loads(await pg.evaluate(K))
+    async with pg.expect_download() as dd:
+        await pg.click('#filebtn');await pg.click('#f1')
+    dl=await dd.value;await dl.save_as(OUT+'projekt_v50.json')
+    q=await ctx.new_page();q.errs=[];q.on('pageerror',lambda e:q.errs.append(str(e)));await q.goto(DBG);await q.evaluate("()=>localStorage.clear()");await q.reload();await q.wait_for_timeout(500);await q.set_input_files('#fileIn',OUT+'projekt_v50.json');await q.wait_for_timeout(900)
+    after=json.loads(await q.evaluate(K));v0=before['og'][before['ogi']];v1=after['og'][after['ogi']]
+    print('   Geräte, Zonen, Verknüpfungen (Aussengerät, Modell) identisch:',json.dumps([v0['apps'],v0['zones']],sort_keys=True)==json.dumps([v1['apps'],v1['zones']],sort_keys=True))
+    print('   Angebote, Klima, PV, Fragen, vorgemerkte Ansichten identisch:',json.dumps([before['offers'],before.get('climate'),v0['pv'],before['qs'],before['elevs']],sort_keys=True)==json.dumps([after['offers'],after.get('climate'),v1['pv'],after['qs'],after['elevs']],sort_keys=True))
+    R0=await pg.evaluate("()=>{const f=__t.state?null:null;const s=__t.getState(),v=s.og[s.ogi],z=v.zones[0];return Math.round(__t.coolRes(v,'OG',z).W)}");R1=await q.evaluate("()=>{const s=__t.getState(),v=s.og[s.ogi],z=v.zones[0];return Math.round(__t.coolRes(v,'OG',z).W)}")
+    print('   Kühllast vor/nach Öffnen:',R0,'/',R1,'W | Planstände',await q.evaluate("()=>__t.snaps().map(s=>s.name+' '+s.hash)"))
+    print('   andere OG-Varianten unverändert:',[json.dumps(x,sort_keys=True) for i,x in enumerate(after['og']) if i!=after['ogi']]==[json.dumps({**x,'vid':x.get('vid')},sort_keys=True) for i,x in enumerate(before['og']) if i!=before['ogi']])
+    print('Fehler:',(pg.errs+q.errs) or 'keine');await b.close()
+asyncio.run(main())
