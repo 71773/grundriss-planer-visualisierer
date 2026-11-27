@@ -14,10 +14,13 @@ Offline-Planer (eine HTML-Datei) für das Haus in Chavakachcheri North, Jaffna, 
 | V4.8 | Ladeschutz für Entwürfe, Ebene «Geräte und Anschlüsse», Split-Klima mit Raum/Zone, Kühllast Jaffna, Angebotsvergleich |
 | V4.9 | Wandansichten mit Massen, Planstände (eingefroren, Prüfsumme), nummerierte Fragen mit Status, Wasserweg (Gefälle, Ablauf, Rinne, Fallrohr) |
 | V5.0 | Übergabepaket (PDF) je Planstand und OG-Variante, Klimaliste, Elektro- und Beleuchtungsplan mit Geräten, Hinweise mit «Im Plan anzeigen», PV-Vorbereitung, Verbraucher und Notstrom |
+| V5.0.1 | Korrektur: PV-Flächen verdecken keine Möbel mehr. «Ansicht & Raster» → «PV-Ebene» (Automatisch / Als Hintergrund / Ausgeblendet), im Solar-Werkzeug Modus «PV-Objekt auswählen / verschieben» mit Eckgriffen, eigenes Blatt «PV-Plan» im Übergabepaket unabhängig von der Bildschirmansicht |
 
 ## Entwicklung
 - Quelle: `src/src.html` (+ eingebettete Ressourcen `src/assets/`), bauen mit `python3 src/build.py`
+- Änderungen je Version als Patch-Skript `src/patch_v*.py` (wendet sich auf `src/src.html` an), danach bauen
 - Prüfungen: `tests/` (Playwright, Chrome); Altprüfungen V4.3–V4.7 über `tests/run_legacy.sh`
+- Regressionstest PV/Möbel-Auswahl: `python3 tests/test_pv_auswahl.py` (Debug-Build `python3 src/build.py test-output/dbg.html --debug` vorher erzeugen); mit `--ref` läuft dieselbe Klickfolge gegen V5.0 und zeigt den alten Fehler
 - Methode Kühllast: `docs/KUEHLLAST.md`
 
 ## Entwürfe sichern
