@@ -12,6 +12,7 @@ Offline-Planer (eine HTML-Datei) für das Haus in Chavakachcheri North, Jaffna, 
 |---|---|
 | V4.7 | Ausgangsstand (Leuchtenreihen, Raster, Mehrfachauswahl, 3D-Licht) |
 | V4.8 | Ladeschutz für Entwürfe, Ebene «Geräte und Anschlüsse», Split-Klima mit Raum/Zone, Kühllast Jaffna, Angebotsvergleich |
+| V4.9 | Wandansichten mit Massen, Planstände (eingefroren, Prüfsumme), nummerierte Fragen mit Status, Wasserweg (Gefälle, Ablauf, Rinne, Fallrohr) |
 
 ## Entwicklung
 - Quelle: `src/src.html` (+ eingebettete Ressourcen `src/assets/`), bauen mit `python3 src/build.py`
