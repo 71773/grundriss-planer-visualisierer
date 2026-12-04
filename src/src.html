@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grundriss-Planer Haus V5.0.1</title>
+<title>Grundriss-Planer Haus V5.0.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -203,7 +203,7 @@ input[type=range]{width:100%}
 </head>
 <body>
 <header class="top">
- <div class="brand"><b>Grundriss-Planer V5.0.1</b><span>Proposed House · 42' × 32' · Chavakachcheri North, Jaffna</span></div>
+ <div class="brand"><b>Grundriss-Planer V5.0.2</b><span>Proposed House · 42' × 32' · Chavakachcheri North, Jaffna</span></div>
  <div class="seg" id="floors"><button data-floor="EG">Erdgeschoss</button><button data-floor="OG">Obergeschoss</button></div>
  <div class="ogbar" id="ogbar"><select id="ogsel" aria-label="OG-Variante"></select><button id="ogcopy" title="Aktuelle OG-Variante kopieren">Kopieren</button><button id="ognew">+ Neu</button><button id="ogmore">Variante …</button></div>
  <div class="spacer"></div>
@@ -223,6 +223,7 @@ input[type=range]{width:100%}
    <button id="cut3" title="Wände kappen und Dächer ausblenden">Ins Haus sehen</button>
    <label><input type="checkbox" id="roof3" checked> Dächer</label>
    <label><input type="checkbox" id="furn3" checked> Möbel</label>
+   <label title="Steckdosen, Schalter, Klima, Ventilatoren"><input type="checkbox" id="eq3" checked> Geräte</label>
    <label><input type="checkbox" id="real3"> Realistisch</label>
    <button id="sun3b" title="Sonnenstand und Schatten am Standort Chavakachcheri North">Sonnenverlauf</button>
    <button id="light3b" title="Künstliche Beleuchtung einschalten und dimmen">Beleuchtung</button>
@@ -531,7 +532,7 @@ const catOf=c=>Object.keys(COL).find(k=>COL[k]===c)||'neutral';
 function wallPieces(f,w){const i=wI(w),ops=f.openings.filter(o=>o.wall===w.id).map(o=>({o,a:o.pos-o.w/2,b:o.pos+o.w/2})).sort((p,q)=>p.a-q.a);
  const segs=[];let s=-w.t/2;for(const p of ops){if(p.a>s)segs.push([s,p.a]);s=Math.max(s,p.b)}if(i.L+w.t/2>s)segs.push([s,i.L+w.t/2]);return{i,ops,segs}}
 
-const APPV='v5.0.1';let state,LOADERR=null;
+const APPV='v5.0.2';let state,LOADERR=null;
 try{const raw=localStorage.getItem(KEY);if(raw){let s=null;try{s=JSON.parse(raw)}catch(e){LOADERR={raw,msg:'Der gespeicherte Entwurf ist beschädigt (kein gültiges JSON).'}}
  if(s){if(s.EG&&Array.isArray(s.og)&&s.og.length){try{state=migrate(s);if((s._app||'')!==APPV){try{if(!localStorage.getItem(KEY+'-vor-'+APPV))localStorage.setItem(KEY+'-vor-'+APPV,raw)}catch(e){}}}catch(e){state=null;LOADERR={raw,msg:'Der gespeicherte Entwurf konnte nicht übernommen werden ('+(e&&e.message||e)+').'}}}
   else if(!LOADERR)LOADERR={raw,msg:'Der gespeicherte Entwurf hat ein unbekanntes Format.'}}}}catch(e){}
@@ -1436,8 +1437,8 @@ function appG(f,k,O={}){const exp=!!O.exp,ed=!exp,fs=exp?.82:Math.min(.7,Math.ma
  if(S.route){const o=byId(S.route.id);if(o){const P=[[o.x,o.y],...S.route.pts,...(S.cursor?[[S.cursor.x,S.cursor.y]]:[])];s+=`<path d="M${P.map(q=>n3(q[0])+' '+n3(q[1])).join('L')}" stroke="${S.route.k==='pipe'?'#0891b2':'#1d4ed8'}" stroke-width="${n3(2*k)}" stroke-dasharray="${n3(5*k)} ${n3(3*k)}" fill="none" pointer-events="none"/>`}}
  for(const o of A){const id=ed?`data-k="app" data-id="${o.id}" style="cursor:pointer"`:'';
   if(o.t==='fan'&&o.sweep!==false){const r=(+o.dia||52)/24;s+=`<circle cx="${n3(o.x)}" cy="${n3(o.y)}" r="${n3(r)}" fill="rgba(14,116,144,.05)" stroke="#0e7490" stroke-width="${exp?.04:n3(1.1*k)}" stroke-dasharray="${exp?'.25 .15':`${n3(5*k)} ${n3(3*k)}`}" pointer-events="none"/>`}
-  const sel=ed&&S.sel?.k==='app'&&S.sel.id===o.id;s+=`<g ${id}><g transform="translate(${n3(o.x)} ${n3(o.y)}) rotate(${n3(+o.rot||0)}) scale(${SCL})">${eqSym(o)}</g>${sel?`<circle cx="${n3(o.x)}" cy="${n3(o.y)}" r="${n3(Math.max(.6,9*k))}" fill="none" stroke="#2563eb" stroke-width="${n3(2*k)}" pointer-events="none"/>`:''}`;
-  const a=(+o.rot||0)*R_,wl=['socket','fixed','lan','acin','acout'].includes(o.t),off=o.t==='acin'?1.25:o.t==='acout'?1.6:1.1,lx=wl?o.x+Math.cos(a)*off*SCL:o.x+.6*SCL,ly=wl?o.y+Math.sin(a)*off*SCL+fs*.35:o.y-.5*SCL;
+  const sc=ed&&['socket','fixed','lan'].includes(o.t)?Math.max(1,Math.min(2.4,7*k/.3)):SCL,sel=ed&&S.sel?.k==='app'&&S.sel.id===o.id;s+=`<g ${id}><g transform="translate(${n3(o.x)} ${n3(o.y)}) rotate(${n3(+o.rot||0)}) scale(${n3(sc)})">${eqSym(o)}</g>${sel?`<circle cx="${n3(o.x)}" cy="${n3(o.y)}" r="${n3(Math.max(.6,9*k))}" fill="none" stroke="#2563eb" stroke-width="${n3(2*k)}" pointer-events="none"/>`:''}`;
+  const a=(+o.rot||0)*R_,wl=['socket','fixed','lan','acin','acout'].includes(o.t),off=o.t==='acin'?1.25:o.t==='acout'?1.6:1.1+(sc-1)*.3,lx=wl?o.x+Math.cos(a)*off*SCL:o.x+.6*SCL,ly=wl?o.y+Math.sin(a)*off*SCL+fs*.35:o.y-.5*SCL;
   s+=`<text x="${n3(lx)}" y="${n3(ly)}" ${wl?'text-anchor="middle"':''} ${halo} fill="#0e7490">${esc(o.code||'')}</text></g>`}
  return s+'</g>'}
 /* ---------- Werkzeug ---------- */
@@ -2117,7 +2118,7 @@ function addBox(F,P,z0,z1,col,lvl,alpha=1){if(z1-z0<.005)return;const cx=P.reduc
  F.push({p:P.map(([x,y])=>[x,y,z1]),n:[0,0,1],col,lvl,pass:1,a:alpha,top:1});
  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ex=b[0]-a[0],ey=b[1]-a[1],l=hyp(ex,ey)||1;let nx=ey/l,ny=-ex/l;const mx=(a[0]+b[0])/2-cx,my=(a[1]+b[1])/2-cy;if(nx*mx+ny*my<0){nx=-nx;ny=-ny}
   F.push({p:[[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1]],n:[nx,ny,0],col,lvl,pass:1,a:alpha,side:1})}}
-function faces3D(o={}){const F=[],s=st(),H=s.H,cap=(o.cap??S.cap3)?4.2:null,which=o.w||S.w3,ROOF3=o.roof??S.roof3,FURN3=o.furn??S.furn3;
+function faces3D(o={}){const F=[],s=st(),H=s.H,cap=(o.cap??S.cap3)?4.2:null,which=o.w||S.w3,ROOF3=o.roof??S.roof3,FURN3=o.furn??S.furn3,EQ3=o.eq??(S.eq3!==false);
  F.push({p:[[-25,-30,-.05],[70,-30,-.05],[70,65,-.05],[-25,65,-.05]],n:[0,0,1],col:'#dfe3d6',lvl:-1,pass:0,a:1});
  const lv=[];if(which!=='OG')lv.push([state.EG,0,0,false]);if(which!=='EG')lv.push([curOG(),which==='OG'?0:H,1,true]);
  const voids=state.EG.items.filter(i=>i.type.startsWith('stair')).map(it=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const[x,y]=rotP(a*it.w/2,b*it.h/2,it.rot);return[it.x+x,it.y+y]}));
@@ -2141,7 +2142,7 @@ function faces3D(o={}){const F=[],s=st(),H=s.H,cap=(o.cap??S.cap3)?4.2:null,whic
     addBox(F,[T(-w/2,-h/2),T(xl,-h/2),T(xl,h/2),T(-w/2,h/2)],z0,top(z0+11*H/22),'#d4d2cb',li);for(let k=1;k<=n;k++){const a=xl+(k-1)*tw;addBox(F,[T(a,-h/2),T(a+tw,-h/2),T(a+tw,0),T(a,0)],z0,top(z0+(11+k)*H/22),'#d4d2cb',li)}continue}
    if(it.type==='stair1'){const n=Math.round(it.h/.85),td=it.h/n;for(let k=1;k<=n;k++){const b=it.h/2-k*td;addBox(F,[T(-it.w/2,b),T(it.w/2,b),T(it.w/2,b+td),T(-it.w/2,b+td)],z0,top(z0+k*H/(n+1)),'#d4d2cb',li)}continue}
    if(!FURN3)continue;furn3D(F,it,T,z0,top,li)}
-  lightMarkers(F,f,z0,li);cladFaces(F,f,z0,li,z=>cap?Math.min(z,cap):z);coveFaces(F,f,z0,li);
+  lightMarkers(F,f,z0,li);if(EQ3)eqMarkers(F,f,z0,li,top);cladFaces(F,f,z0,li,z=>cap?Math.min(z,cap):z);coveFaces(F,f,z0,li);
   if((which==='both'&&li===1)||which!=='both')for(const r of f.rooms)if(!r.open)F.push({p:r.pts.slice().reverse().map(([x,y])=>[x,y,z0+s.H-.01]),n:[0,0,-1],col:'#efece4',lvl:li,pass:0,a:1,ceil:1});
   if(ROOF3&&!cap)for(const r of(f.roofs||[]))if(r.pts&&r.pts.length>2){const s0=F.length;roofFaces(F,r,z0,li);for(let q=s0;q<F.length;q++)F[q].isRoof=1}}
  return F}
@@ -2430,6 +2431,25 @@ function drawLit(g,f,P,SX,SY,SC,LS,dpr,pl,gid,f0){const L=litPairs(SC,f0||f,pl,g
 function lightMarkers(F,f,z0,li){for(const l of f.lights||[]){if(l.pts&&l.pts.length>1){for(let i=1;i<l.pts.length;i++){const a=l.pts[i-1],b=l.pts[i],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<.05)continue;const nx=-dy/L*.07,ny=dx/L*.07,z=z0+(+l.z||0),s0=F.length;const hid=(l.dir||'down')!=='down';addBox(F,[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]],z-.08,z+.04,hid?'#b9b4a8':'#d9d3bf',li);if(!hid)for(let q=s0;q<F.length;q++)F[q].emis=l.id}continue}
   const z=z0+(+l.z||0),s=l.t==='spot'?.16:l.t==='step'||l.t==='floorspot'?.18:.26,rot=(+l.rot||0)*Math.PI/180,off=['wall','facade','step'].includes(l.t)?.12:0,x=l.x+Math.cos(rot)*off,y=l.y+Math.sin(rot)*off,za=l.mount==='floor'&&l.t!=='path'?z:z-.2,zb=l.mount==='floor'&&l.t!=='path'?z+.12:z+(l.mount==='ceil'||l.mount==='roof'?.05:.12),s0=F.length;
   addBox(F,[[x-s,y-s],[x+s,y-s],[x+s,y+s],[x-s,y+s]],za,zb,'#d9d3bf',li);if(l.t==='path')addBox(F,[[l.x-.08,l.y-.08],[l.x+.08,l.y-.08],[l.x+.08,l.y+.08],[l.x-.08,l.y+.08]],z0,z-.2,'#4b5563',li);for(let q=s0;q<F.length;q++)F[q].emis=l.id}}
+/* Geräte (Steckdosen, Anschlüsse, LAN, Klima, Ventilator) und Elektro-Bedienelemente (Schalter, Dimmer, Melder, Auslass) als 3D-Körper.
+   Wandgeräte: Position liegt «off» vor der Wandfläche, Drehung zeigt in den Raum. z = Mitte der Dose über Boden (wie Wandansicht). */
+function eqMarkers(F,f,z0,li,top){const SEL=S.sel&&(S.sel.k==='app'||S.sel.k==='dev')?S.sel.id:null,HI='#2563eb';
+ const put=(o,off,parts)=>{const a=(+o.rot||0)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),T=(lx,ly)=>[o.x+(lx-off)*c-ly*sn,o.y+(lx-off)*sn+ly*c],hi=o.id===SEL;
+  for(const[x0,x1,y0,y1,za,zb,col]of parts){const s0=F.length;addBox(F,[T(x0,y0),T(x1,y0),T(x1,y1),T(x0,y1)],z0+za,top(z0+zb),hi&&col!=='#1f2937'?HI:col,li);for(let q=s0;q<F.length;q++){F[q].eq=o.id;if(hi)F[q].eqSel=1}}};
+ const plate=(o,w,h,z,hole,n=1,gap=.24)=>{const P=[[-.01,.012,-w/2-.03,w/2+.03,z-h/2-.03,z+h/2+.03,'#7c8088'],[.012,.035,-w/2,w/2,z-h/2,z+h/2,'#ffffff']];for(let i=0;i<n;i++){const yc=(i-(n-1)/2)*gap;P.push([.035,.06,yc-.055,yc+.055,z-.055,z+.055,hole])}return P};
+ for(const o of f.apps||[]){if(o.x==null)continue;const z=+o.z||0,d=EQ[o.t];if(!d)continue;
+  if(o.t==='socket'){const n=Math.max(1,Math.min(4,+o.n||1));put(o,.06,plate(o,.3+.24*(n-1),.3,z,'#1f2937',n))}
+  else if(o.t==='fixed')put(o,.06,plate(o,.34,.34,z,'#6b7280'));
+  else if(o.t==='lan')put(o,.06,plate(o,.3,.3,z,'#0284c7'));
+  else if(o.t==='acin'){const w=EQ.acin.w,off=EQ.acin.off||.45;put(o,off,[[.02,.72,-w/2,w/2,z-.5,z+.5,'#f4f6f8'],[.72,.76,-w/2+.15,w/2-.15,z-.42,z-.3,'#64748b']])}
+  else if(o.t==='acout'){const w=EQ.acout.w,off=EQ.acout.off||.75,za=Math.max(0,z-1),zb=za+2;put(o,off,[[.02,1.12,-w/2,w/2,za,zb,'#e2e5e9'],[1.12,1.15,-w/2+.25,.35,za+.3,zb-.3,'#475569']])}
+  else if(o.t==='fan'){const zc=ceilZ(f,o.x,o.y),r=(+o.dia||52)/24,b=[];b.push([-.05,.05,-.05,.05,z,zc,'#6b7280'],[-.28,.28,-.28,.28,z-.25,z,'#8a8f98']);
+   const a0=(+o.rot||0)*Math.PI/180;for(let k=0;k<3;k++){const a=a0+k*2*Math.PI/3,c=Math.cos(a),sn=Math.sin(a),T=(lx,ly)=>[o.x+lx*c-ly*sn,o.y+lx*sn+ly*c],s0=F.length;addBox(F,[T(.25,-.22),T(r,-.22),T(r,.22),T(.25,.22)],z0+z-.2,top(z0+z-.16),o.id===SEL?HI:'#a8896a',li);for(let q=s0;q<F.length;q++)F[q].eq=o.id}
+   put({...o,rot:0},0,b)}}
+ for(const d of f.devs||[]){if(d.x==null||d.t==='driver')continue;const z=+d.z||0;
+  if(d.t==='motion')put(d,.06,[[-.01,.12,-.16,.16,z-.16,z+.16,'#fbfbf8'],[.12,.17,-.08,.08,z-.08,z+.08,'#cbd5e1']]);
+  else if(d.t==='outlet')put(d,.06,[[-.01,.04,-.15,.15,z-.15,z+.15,'#fbfbf8'],[.04,.06,-.04,.04,z-.04,z+.04,'#6b7280']]);
+  else put(d,.06,[[-.01,.035,-.15,.15,z-.15,z+.15,'#fbfbf8'],[.035,.06,-.08,.08,z-.1,z+.1,d.t==='dimmer'?'#94a3b8':'#d6d3cb']])}}
 function findLight(id){for(const f of[state.EG,curOG()])for(const l of f.lights||[])if(l.id===id)return l;return null}
 function renderLitP(){const el=$('#litp');if(!el)return;const on=S.v3&&S.light3;el.hidden=!on;$('#light3b')?.classList.toggle('on',!!S.light3);if(!on)return;const u=lightUI(),lv=[];if(S.w3!=='OG')lv.push(['EG',state.EG]);if(S.w3!=='EG')lv.push(['OG',curOG()]);
  const LS=[];for(const[fl,f]of lv)for(const l of f.lights||[])LS.push(l);const gids=[...new Set(LS.map(l=>l.grp).filter(Boolean))].map(grpOf).filter(Boolean);
@@ -2462,7 +2482,7 @@ function bspBuild(list){if(!list.length)return null;let best=list[0],bsc=1e18;co
  nd.F=bspBuild(fl);nd.B=bspBuild(bl);return nd}
 function bspWalk(nd,V,cb){if(!nd)return;const s=nd.pl[0]*V[0]+nd.pl[1]*V[1]+nd.pl[2]*V[2];if(s>=0){bspWalk(nd.B,V,cb);for(const f of nd.on)cb(f);bspWalk(nd.F,V,cb)}else{bspWalk(nd.F,V,cb);for(const f of nd.on)cb(f);bspWalk(nd.B,V,cb)}}
 let SC3={key:''};
-function scene3D(){const key=JSON.stringify(state)+'|'+[S.w3,S.cap3,S.roof3,S.furn3].join(',');if(SC3.key===key)return SC3;
+function scene3D(){const key=JSON.stringify(state)+'|'+[S.w3,S.cap3,S.roof3,S.furn3,S.eq3!==false,S.sel&&(S.sel.k==='app'||S.sel.k==='dev')?S.sel.id:''].join(',');if(SC3.key===key)return SC3;
  const F=faces3D(),list=[];F.forEach((f,i)=>{f._fid=i;if(f.floor)f._bb0=bbox(f.p)});for(const f of F){if(f.lvl<0)continue;const pl=planeOf(f);if(!pl)continue;f._pl=pl;list.push(f)}
  SC3={key,F,ground:F.filter(f=>f.lvl<0),bsp:bspBuild(list)};return SC3}
 function render3D(){LFR++;const cv=C3,dpr=devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;if(!W)return;cv.width=W*dpr;cv.height=Hh*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const real=S.real3,SUN=sunState(),night=SUN.on&&!SUN.L,LS=lightState(SUN),AMB=LS.amb,TI=LS.tint;
@@ -2527,7 +2547,7 @@ $('#ctl3').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.id==='light3b'){S.light3=!S.light3;renderLitP()}
  if(b.id==='cut3'){S.cap3=!S.cap3;b.classList.toggle('on',S.cap3);b.textContent=S.cap3?'Schnitt aufheben':'Ins Haus sehen'}
  sync3();render3D()});
-$('#roof3').addEventListener('change',e=>{S.roof3=e.target.checked;render3D()});$('#furn3').addEventListener('change',e=>{S.furn3=e.target.checked;render3D()});$('#real3').addEventListener('change',e=>{S.real3=e.target.checked;render3D()});
+$('#roof3').addEventListener('change',e=>{S.roof3=e.target.checked;render3D()});$('#furn3').addEventListener('change',e=>{S.furn3=e.target.checked;render3D()});$('#eq3').addEventListener('change',e=>{S.eq3=e.target.checked;render3D()});$('#real3').addEventListener('change',e=>{S.real3=e.target.checked;render3D()});
 const sync3=()=>{for(const b of document.querySelectorAll('#w3 button'))b.classList.toggle('on',b.dataset.w===S.w3)};
 function setView(v3){if(v3&&!S.v3)S.w3=S.floor;S.v3=v3;renderSunP();renderLitP();C3.style.display=v3?'block':'none';SV.style.display=v3?'none':'block';$('#ctl3').style.display=v3?'flex':'none';$('#leg').style.display=v3?'none':'block';
  for(const b of document.querySelectorAll('#views button'))b.classList.toggle('on',(b.dataset.view==='3d')===v3);if(v3){if(!cam.init){cam.fit=true;cam.init=true}sync3();render3D();$('#hud').textContent='Links ziehen: drehen · Rechts oder Shift + ziehen: verschieben · Rad/Trackpad: zoomen zum Mauszeiger'}else{applyView();hud(S.cursor)}}
