@@ -16,6 +16,7 @@ Offline-Planer (eine HTML-Datei) für das Haus in Chavakachcheri North, Jaffna, 
 | V5.0 | Übergabepaket (PDF) je Planstand und OG-Variante, Klimaliste, Elektro- und Beleuchtungsplan mit Geräten, Hinweise mit «Im Plan anzeigen», PV-Vorbereitung, Verbraucher und Notstrom |
 | V5.0.1 | Korrektur: PV-Flächen verdecken keine Möbel mehr. «Ansicht & Raster» → «PV-Ebene» (Automatisch / Als Hintergrund / Ausgeblendet), im Solar-Werkzeug Modus «PV-Objekt auswählen / verschieben» mit Eckgriffen, eigenes Blatt «PV-Plan» im Übergabepaket unabhängig von der Bildschirmansicht |
 | V5.0.2 | 3D-Ansicht zeigt Steckdosen, Geräteanschlüsse, LAN, Klima innen/aussen, Deckenventilatoren sowie Schalter, Dimmer, Melder und Auslässe (Schalter «Geräte» in der 3D-Leiste, gewähltes Gerät blau). Steckdosensymbol im Plan beim Herauszoomen mindestens ca. 7 px |
+| V5.1 | Treppen-Werkzeug (gerade, L, U, Spindeltreppe Beton) mit Prüfprofil UDA, Kopfhöhe, Austritt und Konflikten je OG-Variante; Luftraum/Galerie im OG mit automatischen Geländern, 3D-Durchblick, Netto-Flächen, EG-Zusatzvolumen je Kühlzone, Pendelhöhe unter Luftraum, Architektenfrage mit vermasstem Planausschnitt – siehe `docs/TREPPEN_LUFTRAUM.md` |
 
 ## Entwicklung
 - Quelle: `src/src.html` (+ eingebettete Ressourcen `src/assets/`), bauen mit `python3 src/build.py`
@@ -23,6 +24,7 @@ Offline-Planer (eine HTML-Datei) für das Haus in Chavakachcheri North, Jaffna, 
 - Prüfungen: `tests/` (Playwright, Chrome); Altprüfungen V4.3–V4.7 über `tests/run_legacy.sh`
 - Regressionstest PV/Möbel-Auswahl: `python3 tests/test_pv_auswahl.py` (Debug-Build `python3 src/build.py test-output/dbg.html --debug` vorher erzeugen); mit `--ref` läuft dieselbe Klickfolge gegen V5.0 und zeigt den alten Fehler
 - Regressionstest Geräte im 3D: `python3 tests/test_geraete_3d.py`
+- Regressionstest Luftraum und Treppen: `python3 tests/test_luftraum_treppe.py`
 - Methode Kühllast: `docs/KUEHLLAST.md`
 
 ## Entwürfe sichern
