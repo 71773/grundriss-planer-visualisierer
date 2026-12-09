@@ -18,6 +18,7 @@ Offline-Planer (eine HTML-Datei) für das Haus in Chavakachcheri North, Jaffna, 
 | V5.0.2 | 3D-Ansicht zeigt Steckdosen, Geräteanschlüsse, LAN, Klima innen/aussen, Deckenventilatoren sowie Schalter, Dimmer, Melder und Auslässe (Schalter «Geräte» in der 3D-Leiste, gewähltes Gerät blau). Steckdosensymbol im Plan beim Herauszoomen mindestens ca. 7 px |
 | V5.1 | Treppen-Werkzeug (gerade, L, U, Spindeltreppe Beton) mit Prüfprofil UDA, Kopfhöhe, Austritt und Konflikten je OG-Variante; Luftraum/Galerie im OG mit automatischen Geländern, 3D-Durchblick, Netto-Flächen, EG-Zusatzvolumen je Kühlzone, Pendelhöhe unter Luftraum, Architektenfrage mit vermasstem Planausschnitt – siehe `docs/TREPPEN_LUFTRAUM.md` |
 | V5.1.1 | Exakte Schnittflächen (statt Raster), Fragenfilter im Übergabepaket nach Planstand, Variante und Status, lesbares Detailblatt mit gerichteten und kürzesten Abständen, Prüfprofil mit amtlicher UDA-Quelle, Kopfhöhe vorbehaltlich Unterzüge, Türschwenkbereich und Teilüberschneidungen von Stützen – Vorher/Nachher in `docs/V5.1.1_AENDERUNGEN.md` |
+| V5.2 | Variantenvergleich nebeneinander oder überlagert (gleicher Massstab, synchron, Kennwerte A/B/B − A, Blatt im Übergabepaket), Werkzeuggruppen, Katalogsuche mit «Zuletzt verwendet», Wandabstand für Möbel, Ebenen «Bearbeitbar / Sichtbar und gesperrt / Ausgeblendet», dauerhafte Masslinien, aufklappbare Bereiche, Smartphone/Tablet mit aufziehbarem Eigenschaftenfeld und «Nur ansehen», Paketvorlagen Familie/Architekt/Elektriker mit Vorschau – siehe `docs/V5.2_AENDERUNGEN.md` |
 
 ## Entwicklung
 - Quelle: `src/src.html` (+ eingebettete Ressourcen `src/assets/`), bauen mit `python3 src/build.py`
@@ -27,6 +28,7 @@ Offline-Planer (eine HTML-Datei) für das Haus in Chavakachcheri North, Jaffna, 
 - Regressionstest Geräte im 3D: `python3 tests/test_geraete_3d.py`
 - Regressionstest Luftraum und Treppen: `python3 tests/test_luftraum_treppe.py`
 - Abnahmetest V5.1.1: `python3 tests/test_v511.py` (Vergleichswerte gegen V5.1 brauchen `test-output/dbg51ref.html`, gebaut aus dem V5.1-Stand)
+- Abnahmetest V5.2: `python3 tests/test_v52.py` (Desktop, 768 px, 390 px; erzeugt Familien- und Elektriker-PDF aus demselben Planstand)
 - Methode Kühllast: `docs/KUEHLLAST.md`
 
 ## Entwürfe sichern
