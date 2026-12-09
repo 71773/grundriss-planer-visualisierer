@@ -47,9 +47,23 @@ Bestehende Treppen ohne diese Felder behalten ihr bisheriges Aussehen: massiv un
 | Steigung | ≤ 17.5 cm |
 | Auftritt | ≥ 25 cm |
 
-Herkunft: Die Werte stammen aus der Vorgabe des Bauherrn und beziehen sich auf die UDA Planning & Building Regulations. Sie wurden für diese Version nicht gegen den Originaltext geprüft. Die Anwendbarkeit für das konkrete Projekt in Chavakachcheri muss lokal bestätigt werden (Architekt bzw. Behörde).
+Quelle (ab V5.1.1): Sri Lanka Urban Development Authority, Gazette Extraordinary 2235/54 vom 08.07.2021, Regulation 68, Schedule 8, Kategorie 1 «Internal stairs serving only one upper floor»: 750 mm / 2.1 m / 175 mm / 250 mm. https://www.uda.gov.lk/attachments/act/2235-54_E.pdf#page=123
 
-Separat davon zeigt der Planer eine **Komfortprüfung** an: Schrittmass 2 × Steigung + Auftritt = 59–65 cm.
+Zur Seitenangabe: Der Auftrag nennt S. 123A. Im maschinell gelesenen PDF-Text steht die Zeile auf einer Seite mit der Bezeichnung 124A. Die vier Werte stimmen mit dem Auftrag überein. Die Anwendbarkeit für das Projekt in Chavakachcheri North muss lokal bestätigt werden (Architekt bzw. Behörde).
+
+Status der lichten Höhe:
+- ✓ nur, wenn «Unterzüge im Bereich der Treppe geklärt» angekreuzt ist;
+- sonst ⚠ «vorbehaltlich Unterzüge»;
+- ✗ bei Unterschreitung.
+
+Berücksichtigt werden die OG-Decke ausserhalb der Öffnungen (Annahme 15 cm) und darüberliegende Läufe (Annahme 12 cm unter Stufe + Steigung). Unterzüge, abgehängte Decken und Leuchten sind nicht modelliert.
+
+Separat davon zeigt der Planer eine **Komfortprüfung** an: Schrittmass 2 × Steigung + Auftritt = 59–65 cm. Sie ist keine Vorschrift.
+
+**Geometrische Konflikte** (eigener Abschnitt):
+- Wand- und Stützenüberschneidungen werden flächig gerechnet. Gemeldet wird auch eine Teilüberschneidung, wenn der Mittelpunkt der Stütze ausserhalb der Treppe liegt, mit Tiefe in cm.
+- Bei Türen zählt der tatsächliche Schwenkbereich, also Anschlagseite und Flügelseite.
+- Gleiche Meldungen in allen OG-Varianten werden zusammengefasst.
 
 ## Luftraum
 
@@ -59,9 +73,12 @@ Separat davon zeigt der Planer eine **Komfortprüfung** an: Schrittmass 2 × Ste
   - im Bereich eines Treppenaustritts;
   - wo ausserhalb kein Boden ist.
 - **Geländer einstellen:** Je Kante lassen sich Modus (auto / immer / kein), Typ und Höhe einstellen. Der Standard für neue Galerien ist Glas mit Holzhandlauf, 1.00 m. Auch mit «immer» entsteht kein Geländer quer durch den Durchgang zur Treppe.
-- **Flächen:** OG-Räume werden netto gerechnet, also ohne Treppenöffnung und Luftraum. Die Überschneidung wird nur einmal abgezogen. Zusätzlich ausgewiesen wird die entfallende OG-Bodenfläche, die auf Lufträume entfällt.
+- **Flächen (ab V5.1.1 geometrisch exakt):**
+  - Die Öffnungen werden zu disjunkten konvexen Teilen vereinigt. Jeder Teil wird mit dem Raumpolygon geschnitten, auch bei konkaven Räumen und schrägen Kanten. Gerundet wird erst bei der Anzeige.
+  - OG-Räume werden netto gerechnet, also ohne Treppenöffnung und Luftraum.
+  - Die «entfallende OG-Bodenfläche» ist nur der Teil der Lufträume, der nicht schon Treppenöffnung ist. Eine Galerie ganz in der Treppenöffnung ergibt 0 m².
 - **EG-Volumen:**
-  - Nur der Teil des EG-Raums direkt unter dem Luftraum erhält die zusätzliche Höhe (Geschosshöhe OG).
+  - Nur der Teil des EG-Raums direkt unter dem Luftraum ausserhalb der Treppenöffnung erhält die zusätzliche Höhe (Geschosshöhe OG). Das ist der Zuwachs gegenüber «ohne Luftraum».
   - Das Volumen zählt einmal zum EG-Raum und damit zu dessen Kühlzone.
   - Den Treppenraum selbst rechnet der Planer wie bisher nicht zusätzlich.
 - **Leuchten und Ventilatoren im EG unter einer Öffnung:** Ihre Montagehöhe richtet sich nach der Decke der aktiven OG-Variante. Die Pendellänge ist einstellbar (`hang`). Beim Variantenwechsel passt sich die Höhe an.
