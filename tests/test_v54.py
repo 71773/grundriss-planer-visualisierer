@@ -1,0 +1,142 @@
+"""Abnahmetest V5.4 (Lieferung 1 des Folgeauftrags ab V5.3).
+Korrekturen V5.3: Öffnungen im Schnitt an den echten Kanten (Längsschnitt, Tür+Fenster, schräg 2°), gleiche
+Deckenunterkante in Kamera und Schnitt, Kameranamen/Dateiname/Variante.
+Zeichenbedienung: Rechtsklick beendet Werkzeuge ohne Phantomobjekt, Fangabstand und sichtbares Raster getrennt,
+Alt bzw. «Frei platzieren», Raumfläche 3,00 × 2,00 m → 3,005 × 2,00 m = 6,01 m², Rückgängig, Speichern/Laden.
+Aufruf: python3 tests/test_v54.py"""
+import asyncio,json,sys,os,subprocess,re,math
+sys.path.insert(0,os.path.dirname(__file__))
+from common import *
+FTM=0.3048
+REF=open(os.path.join(ROOT,'tests','fixtures','projekt_ref_2026-11-30.json')).read()
+V50=open(os.path.join(ROOT,'tests','fixtures','projekt_v50_kopie.json')).read()
+OK=[];BAD=[]
+def check(name,cond,detail=''):
+    (OK if cond else BAD).append(name);print(('  OK   ' if cond else '  FEHLER ')+name+(f' – {detail}' if detail else ''))
+async def newpage(ctx,proj,W=1440,H=900,url=None):
+    pg=await ctx.new_page();await pg.set_viewport_size({'width':W,'height':H});pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append(str(e)))
+    u=url or DBG;await pg.goto(u);await pg.evaluate("s=>{localStorage.clear();localStorage.setItem('grundriss-yarl-v1',s)}",proj);await pg.goto(u);await pg.wait_for_timeout(700);return pg
+SECJS="""([sec,vi])=>{const D=__t.sectData(sec,vi);return{cut:D.cut.map(c=>({u0:c.u0,u1:c.u1,z0:c.z0,z1:c.z1,id:c.id,lv:c.lv})),ops:D.ops.map(o=>({u0:o.u0,u1:o.u1,z0:o.z0,z1:o.z1,kind:o.kind,id:o.id})),svg:__t.sectSVG(D,{}).svg}}"""
+async def main():
+  async with async_playwright() as p:
+    b=await browser(p);ctx=await b.new_context(accept_downloads=True)
+    print('== 1 Schnitt: Öffnungen an den echten Kanten ==')
+    pg=await newpage(ctx,V50);H=10.0
+    await pg.evaluate("""()=>{__t.change(()=>{const E=__t.getState().EG;E.walls.push({id:'wT1',x1:60,y1:-20,x2:70,y2:-20,t:.5,kind:'wall'},{id:'wT2',x1:60,y1:-30,x2:70,y2:-30,t:.5,kind:'wall'});
+      E.openings.push({id:'oT1',wall:'wT1',pos:5,kind:'door',w:3,hinge:0,side:1,label:''},{id:'oT2',wall:'wT2',pos:2.5,kind:'door',w:3,hinge:0,side:1,label:''},{id:'oT3',wall:'wT2',pos:7,kind:'window',w:3,hinge:0,side:1,label:''})})}""")
+    async def sect(a,b_,vi=4,dir_=1):return await pg.evaluate(SECJS,[{'id':'t','name':'X–X','a':a,'b':b_,'dir':dir_},vi])
+    for path,label in((OUT+'dbg53ref.html','V5.3'),(DBG,'V5.4')):
+        q=await newpage(ctx,V50,url='file://'+path if not path.startswith('file') else path)
+        await q.evaluate("""()=>{__t.change(()=>{const E=__t.getState().EG;E.walls.push({id:'wT1',x1:60,y1:-20,x2:70,y2:-20,t:.5,kind:'wall'});E.openings.push({id:'oT1',wall:'wT1',pos:5,kind:'door',w:3,hinge:0,side:1,label:''})});__t.change(()=>{__t.getState().sects=[{id:'sX',name:'L–L',a:[58,-20],b:[72,-20],dir:1,pdf:true}]});__t.sectShow('sX')}""")
+        await q.wait_for_timeout(300);await q.evaluate("()=>{const v=document.getElementById('secS'),b=[-1,-11.6,16,13];v.setAttribute('viewBox',b.join(' '))}")
+        await q.screenshot(path=OUT+f'v54_schnitt_tuer_{label}.png',clip={'x':80,'y':200,'width':1020,'height':620});await q.close()
+    D=await sect([58,-20],[72,-20])
+    c1=[c for c in D['cut'] if c['id']=='wT1'];o1=[o for o in D['ops'] if o['id']=='oT1']
+    full=[c for c in c1 if abs(c['z0'])<1e-9 and abs(c['z1']-H)<1e-9];above=[c for c in c1 if abs(c['z0']-7.2)<1e-9]
+    check('Längsschnitt 3,048 m Wand mit Tür 0,9144 m: Öffnung genau 3\'0" breit, nicht über die ganze Wand',len(o1)==1 and abs((o1[0]['u1']-o1[0]['u0'])-3)<1e-9,f"Öffnung {(o1[0]['u1']-o1[0]['u0'])*FTM*1000:.1f} mm" if o1 else 'keine Öffnung')
+    tot=sum(c['u1']-c['u0'] for c in full)
+    check('geschlossene Wandabschnitte links und rechts der Tür über die volle Höhe, Sturz über der Tür',len(full)==2 and len(above)==1 and abs(above[0]['u1']-above[0]['u0']-3)<1e-9,f"{len(full)} Abschnitte, zusammen {tot*FTM:.4f} m")
+    D2=await sect([58,-30],[72,-30]);o2=sorted([o for o in D2['ops'] if o['id'] in('oT2','oT3')],key=lambda o:o['u0'])
+    check('Wand mit Tür und Fenster: beide Öffnungen mit Breite und Höhenlage',len(o2)==2 and all(abs(o['u1']-o['u0']-3)<1e-9 for o in o2) and abs(o2[1]['z0']-3)<1e-9 and abs(o2[1]['z1']-7)<1e-9 and abs(o2[0]['z0'])<1e-9,str([(o['kind'],round(o['u1']-o['u0'],6),o['z0'],o['z1']) for o in o2]))
+    a=math.radians(2);cx,cy=65,-30;D3=await sect([cx-9*math.cos(a),cy-9*math.sin(a)],[cx+9*math.cos(a),cy+9*math.sin(a)]);o3=sorted([o for o in D3['ops'] if o['id'] in('oT2','oT3')],key=lambda o:o['u0'])
+    check('leicht schräger Schnitt (2°): Öffnungsbreite im Schnitt = Breite / cos 2°',len(o3)==2 and all(abs((o['u1']-o['u0'])-3/math.cos(a))<1e-6 for o in o3),str([round(o['u1']-o['u0'],6) for o in o3])+f' Soll {3/math.cos(a):.6f}')
+    check('Öffnungen im Schnitt beschriftet (Art und Höhe)','Tür 2.19 m' in D2['svg'] and 'Fenster 0.91–2.13 m' in D2['svg'])
+    await pg.close()
+    print('== 2 Gleiche Deckenunterkante für Kamera und Schnitt (Referenzprojekt) ==')
+    pg=await newpage(ctx,REF);st=await pg.evaluate("()=>{const S=__t.getState();return{ref:S.settings.ceilRef,L:S.EG.lights.filter(l=>['EG-L08','EG-L07','EG-L04'].includes(l.code)).map(l=>[l.code,l.z]),og:S.og[S.ogi].name}}")
+    zz=dict((c,z) for c,z in st['L'])
+    check('Deckenleuchten EG einmalig 15 cm tiefer (bisher 3,00 m über FFB, jetzt 2,85 m; Wandleuchte unverändert)',st['ref']=='slab' and abs(zz['EG-L08']-9.35)<1e-9 and abs(zz['EG-L07']-9.35)<1e-9 and abs(zz['EG-L04']-8.202)<1e-9,str(st['L']))
+    X,Y=20.0,20.0
+    r=await pg.evaluate("""([x,y])=>{const c={x,y,fl:'EG',base:0,eye:5.25,yaw:0,tilt:89,fov:40},h=__t.camHit(c,__t.getState().ogi,400,250,800,500),D=__t.sectData({id:'t',name:'Y–Y',a:[x,-10],b:[x,45],dir:1},__t.getState().ogi),u=y+10,sl=D.slab.find(s=>s.u0<=u&&s.u1>=u);return{cam:h&&h.z,ceil:h&&h.ceil,sec:sl&&sl.z0,cz:__t.ceilZ(__t.getState().EG,x,y)}}""",[X,Y])
+    check('geschlossene Decke: Kamera und Schnitt am selben Punkt 2,896 m (FFB OG − 15 cm)',r['ceil'] and abs(r['cam']-(H-.5))<1e-6 and abs(r['sec']-(H-.5))<1e-9 and abs(r['cz']-(H-.5))<1e-9,f"Kamera {r['cam']*FTM:.4f} m · Schnitt {r['sec']*FTM:.4f} m · Deckenhöhe {r['cz']*FTM:.4f} m")
+    await pg.evaluate("()=>{const S=__t.getState(),v=JSON.parse(JSON.stringify(S.og[S.ogi]));v.name='Ellil Variante, Terrasse hinten – Kopie mit Galerie';v.vid='ovgal';v.voids=[{id:'lrT',code:'OG-LR01',name:'Galerie',pts:[[15,15],[25,15],[25,24],[15,24]],rt:'glasswood',rh:3.28,edges:[]}];__t.change(()=>{S.og.push(v);S.ogi=S.og.length-1})}")
+    r2=await pg.evaluate("""([x,y])=>{const vi=__t.getState().ogi,c={x,y,fl:'EG',base:0,eye:5.25,yaw:0,tilt:89,fov:40},h=__t.camHit(c,vi,400,250,800,500),D=__t.sectData({id:'t',name:'Y–Y',a:[x,-10],b:[x,45],dir:1},vi),u=y+10,op=D.opn.find(o=>o.u0<=u&&o.u1>=u),cl=D.cl.find(c=>c.k==='void');return{cam:h&&h.z,ceil:h&&h.ceil,op:!!op,top:cl&&cl.z1}}""",[X,Y])
+    check('Galerieöffnung am selben Punkt: Kamera sieht durch bis unter die OG-Decke, Schnitt zeigt Öffnung',r2['op'] and r2['cam'] is not None and abs(r2['cam']-r2['top'])<.011,f"Kamera {r2['cam']*FTM:.3f} m · Schnitt Luftraum bis {r2['top']*FTM:.3f} m")
+    lz=await pg.evaluate("()=>{const E=__t.getState().EG,l=E.lights.find(l=>l.code==='EG-L08');return[__t.lzOf(l,E),__t.ceilZ(E,l.x,l.y)]}")
+    check('Deckenleuchte sitzt unter der Decke, nicht in der Platte',lz[0]<lz[1],f'Leuchte {lz[0]*FTM:.3f} m < Decke {lz[1]*FTM:.3f} m')
+    await pg.close()
+    print('== 3 Kamera: Name, Dateiname, Variante ==')
+    pg=await newpage(ctx,V50);await pg.evaluate("()=>{const S=__t.getState();S.og[4].voids=[{id:'lrB',code:'OG-LR01',name:'Galerie',pts:[[10.75,20.75],[21.5,20.75],[21.5,26.75],[10.75,26.75]],rt:'glasswood',rh:3.28,edges:[]}];__t.renderAll()}")
+    await pg.evaluate("()=>__t.camPreset('gs')");await pg.wait_for_timeout(300);n1=await pg.evaluate("()=>__t.getState().cams.at(-1).name");await pg.click('#camX')
+    check('Blick erreicht das Sofa nicht → «Galerie → Luftraum»',n1=='Galerie → Luftraum',n1)
+    await pg.evaluate("()=>{__t.change(()=>{const s=__t.getState().EG.items.find(i=>i.type==='sofa');s.x=16;s.y=23.5;s.rot=0})}");await pg.evaluate("()=>__t.camPreset('gs')");await pg.wait_for_timeout(300)
+    n2=await pg.evaluate("()=>__t.getState().cams.at(-1).name")
+    async with pg.expect_download() as dd:
+        await pg.click('#camPng')
+    fn=(await dd.value).suggested_filename;await pg.click('#camX')
+    check('Sofa unter dem Luftraum → «Galerie → Sofa»',n2=='Galerie → Sofa',n2)
+    check('PNG-Dateiname mit Kameraname und OG-Variante',fn=='Innenansicht_Galerie-Sofa_OG_offene_Terrasse.png',fn)
+    cap=await pg.evaluate("()=>{const h=__t.camPages({lang:'de',paper:'A4',vi:4,sh:{cams:true}},__t.L10.de).join('');return h.match(/<figcaption[^>]*>(.*?)<\\/figcaption>/)[1].replace(/<[^>]+>/g,'')}")
+    check('Familien-PDF: Bildunterschrift nennt Variante',('Variante «OG – offene Terrasse»' in cap),cap[:120])
+    await pg.close()
+    print('== 4 Rechtsklick beendet das Werkzeug ==')
+    pg=await newpage(ctx,V50);scr,click,fill,zoom=helpers(pg);await zoom(30,8,30,24)
+    n0=await pg.evaluate("()=>__t.getState().EG.openings.length");await pg.keyboard.press('d');xy=await scr(20,10.9167)
+    await pg.mouse.click(*xy,button='right');s1=await pg.evaluate("()=>[__t.S.tool,__t.getState().EG.openings.length,document.querySelector('#tools [data-tool=select]').classList.contains('on')]")
+    check('Rechtsklick vor der ersten Tür: keine Tür, «Auswahl» aktiv und markiert',s1==['select',n0,True],str(s1))
+    await pg.keyboard.press('d');await click(20,10.9167);await pg.wait_for_timeout(100);await pg.mouse.click(*(await scr(37,4)),button='right');await pg.wait_for_timeout(100)
+    arm=await pg.evaluate("()=>{const i=__t.getState().EG.items.find(i=>i.type==='armchair');return[i.id,i.x,i.y]}");await click(arm[1],arm[2])
+    s2=await pg.evaluate("()=>[__t.S.tool,__t.getState().EG.openings.length,__t.S.sel&&__t.S.sel.k,__t.S.sel&&__t.S.sel.id]")
+    check('Tür setzen, Rechtsklick, Möbel anklicken: genau eine neue Tür, Möbel gewählt',s2[0]=='select' and s2[1]==n0+1 and s2[2]=='item' and s2[3]==arm[0],str(s2))
+    nr=await pg.evaluate("()=>__t.getState().EG.rooms.length");await pg.keyboard.press('p');await click(31,2);await click(35,2);await pg.mouse.click(*(await scr(35,5)),button='right')
+    s3=await pg.evaluate("()=>[__t.S.tool,__t.getState().EG.rooms.length,__t.S.poly]")
+    check('angefangenes Raumpolygon wird verworfen, kein Phantomraum',s3==['select',nr,None],str(s3))
+    nw=await pg.evaluate("()=>__t.getState().EG.walls.length");await pg.keyboard.press('w');await click(31,3);await click(35,3);await pg.mouse.click(*(await scr(35,6)),button='right')
+    s4=await pg.evaluate("()=>[__t.S.tool,__t.getState().EG.walls.length,__t.S.chain]")
+    check('Wand: abgeschlossenes Segment bleibt, angefangenes Folgesegment verworfen',s4==['select',nw+1,None],str(s4))
+    cm=await pg.evaluate("()=>{const e1=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});document.getElementById('plan').dispatchEvent(e1);const i=document.createElement('input');document.body.appendChild(i);const e2=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});i.dispatchEvent(e2);i.remove();const e3=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});document.getElementById('c3').dispatchEvent(e3);return[e1.defaultPrevented,e2.defaultPrevented,e3.defaultPrevented]}")
+    check('Kontextmenü: auf dem Plan unterdrückt, in Eingabefeldern normal, 3D-Rechtsziehen unverändert',cm==[True,False,True],str(cm))
+    await pg.close()
+    print('== 5 Fangabstand, sichtbares Raster, frei platzieren ==')
+    pg=await newpage(ctx,REF);scr,click,fill,zoom=helpers(pg)
+    opts=await pg.evaluate("()=>[...document.querySelectorAll('[data-set=snap] option')].map(o=>o.textContent)")
+    check('Fangabstand metrisch: 1 mm, 5 mm, 1 cm, 5 cm, 10 cm, frei',opts==['1 mm','5 mm','1 cm','5 cm','10 cm','frei'],str(opts))
+    await pg.select_option('[data-set=snap]',label='1 mm');await pg.click('[data-tool=fit]') if await pg.query_selector('[data-tool=fit]') else None
+    await pg.evaluate("()=>__t.fit()");await pg.wait_for_timeout(150);g1=await pg.evaluate("()=>[__t.S.gstep[0]*__t.view.s,__t.S.gstep[0]*0.3048,__t.st().snap*0.3048]")
+    await zoom(20,20,1.2,0.8);g2=await pg.evaluate("()=>[__t.S.gstep[0]*__t.view.s,__t.S.gstep[0]*0.3048]")
+    check('Hausansicht mit 1-mm-Fang: Raster ausgedünnt (mind. 14 px Abstand), beim Hineinzoomen feiner',g1[0]>=14 and g1[1]>=.1 and g2[1]<g1[1] and g2[0]>=14,f'Haus: Raster {g1[1]*100:g} cm ({g1[0]:.0f} px) · Zoom: {g2[1]*1000:g} mm ({g2[0]:.0f} px)')
+    await pg.select_option('[data-set=snap]',label='5 cm');await pg.mouse.move(*(await scr(20,20)));hud=await pg.inner_text('#hud')
+    await pg.keyboard.down('Alt');await pg.mouse.move(*(await scr(20.01,20)));hud2=await pg.inner_text('#hud');await pg.keyboard.up('Alt');await pg.mouse.move(*(await scr(20,20)));hud3=await pg.inner_text('#hud')
+    check('aktiver Fangabstand im Hinweisfeld, mit Alt «Frei platzieren», danach wieder Fang','Fang 5 cm' in hud and 'Frei platzieren (Alt)' in hud2 and 'Fang 5 cm' in hud3,f'{hud[-30:]} | {hud2[-25:]}')
+    await pg.click('[data-gridv=off]');go=await pg.evaluate("()=>document.querySelector('#plan pattern[id$=gm] path').getAttribute('stroke')");await pg.click('[data-gridv=auto]')
+    check('sichtbares Raster getrennt ausschaltbar, Fangabstand bleibt',go=='none' and abs(await pg.evaluate("()=>__t.st().snap*0.3048")-.05)<1e-12)
+    print('== 6 Raumfläche 3,00 × 2,00 m → 3,005 × 2,00 m ==')
+    await zoom(70.5,6.5,16,10);walls0=await pg.evaluate("()=>JSON.stringify(__t.getState().EG.walls)")
+    A=(20/FTM,1/FTM);B_=(23/FTM,3/FTM);await pg.keyboard.press('a');pa=await scr(*A);pb=await scr(*B_);await pg.mouse.move(*pa);await pg.mouse.down();await pg.mouse.move(*pb,steps=8);await pg.mouse.up();await pg.wait_for_timeout(150)
+    R=await pg.evaluate("()=>{const r=__t.getState().EG.rooms.at(-1);return{id:r.id,pts:r.pts,a:__t.area(r.pts)*0.09290304}}")
+    check('Testrechteck mit 5-cm-Fang: 3,00 × 2,00 m = 6,00 m²',abs(R['a']-6)<1e-9,f"{R['a']:.6f} m²")
+    await pg.evaluate("id=>{__t.setTool('select');__t.S.sel={k:'room',id};__t.renderAll()}",R['id']);await fill('[data-rm=w]','3,005 m')
+    R2=await pg.evaluate("()=>{const r=__t.getState().EG.rooms.at(-1),xs=r.pts.map(p=>p[0]);return{w:(Math.max(...xs)-Math.min(...xs))*0.3048,a:__t.area(r.pts)*0.09290304,pts:r.pts}}");ta=await pg.inner_text('[data-rarea]')
+    check('Breite 3,005 m eingegeben: Fläche 6,01 m², Anzeige aktualisiert',abs(R2['w']-3.005)<1e-6 and abs(R2['a']-6.01)<1e-6 and ta=='6.01 m²',f"Breite {R2['w']:.6f} m · {R2['a']:.6f} m² · Anzeige {ta}")
+    v=await pg.evaluate("()=>__t.getState().EG.rooms.at(-1).pts[2]");sv=await scr(*v);tgt=(v[0]+.075,v[1]+.0721)
+    await pg.keyboard.down('Alt');await pg.mouse.move(*sv);await pg.mouse.down();await pg.mouse.move(*(await scr(*tgt)),steps=6);await pg.mouse.up();await pg.keyboard.up('Alt')
+    va=await pg.evaluate("()=>__t.getState().EG.rooms.at(-1).pts[2]");g=.05/FTM;off=lambda x:abs(x/g-round(x/g))>.02
+    check('mit Alt: Eckpunkt zwischen den 5-cm-Rasterpunkten',off(va[0]) and off(va[1]),f'{va[0]*FTM:.4f} / {va[1]*FTM:.4f} m')
+    sv=await scr(*va);await pg.mouse.move(*sv);await pg.mouse.down();await pg.mouse.move(*(await scr(va[0]+.03,va[1]+.02)),steps=4);await pg.mouse.up()
+    vb=await pg.evaluate("()=>__t.getState().EG.rooms.at(-1).pts[2]")
+    check('Alt losgelassen: Eckpunkt rastet wieder im 5-cm-Raster ein',not off(vb[0]) and not off(vb[1]),f'{vb[0]*FTM:.4f} / {vb[1]*FTM:.4f} m')
+    await pg.keyboard.press('Control+z');vu=await pg.evaluate("()=>__t.getState().EG.rooms.at(-1).pts[2]");await pg.keyboard.press('Control+z');vu2=await pg.evaluate("()=>__t.getState().EG.rooms.at(-1).pts")
+    check('Rückgängig stellt Alt-Punkt und danach 3,005-m-Rechteck exakt wieder her',vu==va and vu2==R2['pts'],f'{vu} | {vu2[2]}')
+    await pg.keyboard.press('Control+y');await pg.keyboard.press('Control+y');await pg.evaluate("()=>{const i=document.querySelector('[data-rm=dx]');i.focus();i.value='5 cm';i.dispatchEvent(new Event('change',{bubbles:true}))}");await pg.wait_for_timeout(150);mv=await pg.evaluate("()=>__t.getState().EG.rooms.at(-1).pts")
+    check('Fläche um 5 cm verschieben: alle Ecken exakt +0,05 m',all(abs((m[0]-q[0])*FTM-.05)<1e-6 and abs(m[1]-q[1])<1e-12 for m,q in zip(mv,[vb if i==2 else p for i,p in enumerate(R2['pts'])])),str([round(m[0]*FTM,4) for m in mv]))
+    check('benachbarte Wände bewegen sich beim Bearbeiten der Raumfläche nicht',await pg.evaluate("()=>JSON.stringify(__t.getState().EG.walls)")==walls0)
+    await zoom(25,2,20,12);await pg.click('#freebtn');await pg.keyboard.press('d');wl=await pg.evaluate("()=>{const w=__t.getState().EG.walls.find(w=>w.id==='wa8ntby');return[w.x1,w.y1]}");await click(24.0123,0);await pg.click('#freebtn')
+    pf=await pg.evaluate("()=>__t.getState().EG.openings.at(-1).pos");await pg.keyboard.press('d');await click(27.5123,0);ps=await pg.evaluate("()=>__t.getState().EG.openings.at(-1).pos")
+    check('Tür mit «Frei platzieren» frei entlang der Wand, danach wieder im Fang',off(pf) and not off(ps) and abs(pf-(24.0123-wl[0]))<.02,f'frei {pf*FTM:.4f} m · Fang {ps*FTM:.4f} m')
+    await pg.mouse.click(*(await scr(30,4)),button='right')
+    async with pg.expect_download() as dd:
+        await pg.click('#filebtn');await pg.click('#f1')
+    await (await dd.value).save_as(OUT+'v54_projekt.json')
+    q=await newpage(ctx,REF);await q.set_input_files('#fileIn',OUT+'v54_projekt.json');await q.wait_for_timeout(900)
+    a1=await pg.evaluate("()=>JSON.stringify([__t.getState().EG.rooms.at(-1).pts,__t.getState().EG.openings.slice(-2),__t.getState().EG.lights.map(l=>l.z)])");a2=await q.evaluate("()=>JSON.stringify([__t.getState().EG.rooms.at(-1).pts,__t.getState().EG.openings.slice(-2),__t.getState().EG.lights.map(l=>l.z)])")
+    check('Speichern und Laden: Raumpunkte, Türpositionen und Leuchtenhöhen exakt gleich',a1==a2)
+    ar=await q.evaluate("()=>__t.area(__t.getState().EG.rooms.at(-1).pts)*0.09290304")
+    check('nach Laden keine erneute Deckenanpassung, keine Rundung der Fläche',abs(ar-await pg.evaluate("()=>__t.area(__t.getState().EG.rooms.at(-1).pts)*0.09290304"))<1e-12)
+    errs=pg.errs+q.errs;await q.close()
+    for W_,H_ in((1366,768),(390,844)):
+        m=await newpage(ctx,REF,W_,H_);vis=await m.is_visible('#freebtn');bb=await m.eval_on_selector('#freebtn','e=>{const r=e.getBoundingClientRect();return[r.right,r.bottom]}')
+        check(f'{W_}px: Schalter «Frei platzieren» sichtbar und im Fenster',vis and bb[0]<=W_ and bb[1]<=H_,str(bb));errs+=m.errs;await m.close()
+    check('keine Seitenfehler',not errs,str(errs[:3]))
+    print(f'Ergebnis: {len(OK)} bestanden, {len(BAD)} nicht bestanden')
+    await b.close();sys.exit(1 if BAD else 0)
+asyncio.run(main())
