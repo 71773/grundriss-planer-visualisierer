@@ -60,7 +60,7 @@ async def main():
     print('== Aussengerät, Leitungsweg, Kondensat ==')
     sel=await pg.evaluate("()=>{const o=__t.selObj();return[o.x,o.y]}")
     await pg.click('[data-act=acout]');await click(41.9,6);await pg.click('[data-act=acpipe]');await click(38,10.2);await click(41.2,10.2);await pg.keyboard.press('Enter')
-    await pg.click('[data-act=accond]');await click(41.2,9.6);await click(42.5,9.6);await pg.keyboard.press('Enter')
+    await pg.click('[data-act=accond]');await click(41.2,9.6);await click(41.75,9.6);await pg.keyboard.press('Enter')
     st=await ST(pg);v=st['og'][st['ogi']];a=[x for x in v['apps'] if x['t']=='acin'][0];out=[x for x in v['apps'] if x['id']==a['out']]
     print('  ',a['code'],'→ Aussengerät',out[0]['code'] if out else None,(round(out[0]['x'],2),round(out[0]['y'],2)) if out else '','| Leitungsweg',a['pipe'],'| Kondensat',a['cond'])
     await zoom(34,6,22,16);await pg.screenshot(path=OUT+'t48_leitungen.png')

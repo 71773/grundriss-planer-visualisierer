@@ -18,17 +18,17 @@ def pdftext(f):return subprocess.run(['pdftotext','-layout',f,'-'],capture_outpu
 async def main():
   async with async_playwright() as p:
     b=await browser(p);ctx=await b.new_context(accept_downloads=True);pg=await newpage(ctx,1440,900);scr,click,fill,zoom=helpers(pg)
-    await pg.evaluate("()=>{const s=__t.st();s.lightL=true;__t.renderAll()}")
+    await pg.evaluate("()=>{const s=__t.st();s.lightL=true;s.vmode='alle';__t.renderAll()}")  # ab V5.5 blendet die Standardansicht «Architektur» Leuchten aus
     print('== 1 Werkzeuggruppen, Tastenkürzel, Raum mit zwei Zeichenmodi ==')
     tools=await pg.evaluate("()=>__t.TOOLS.filter(t=>t[0]!=='|'&&t[0]!=='poly').map(t=>t[0])");miss=[]
-    grp=await pg.evaluate("()=>[...document.querySelectorAll('#tools .tgh')].map(b=>b.textContent)")
+    grp=await pg.evaluate("()=>[...document.querySelectorAll('#tools [data-tab]')].map(b=>b.textContent)")  # ab V5.5 Reiter statt Klappgruppen
     check('Auswahl und Messen direkt, übrige in Bauen/Einrichten/Haustechnik/Prüfen',grp==['Bauen','Einrichten','Haustechnik','Prüfen'] and await pg.evaluate("()=>[...document.querySelectorAll('#tools .tg0 [data-tool]')].map(b=>b.dataset.tool).join()")=='select,measure',str(grp))
     for t in tools:
         await pg.click(f'#tools [data-tool={t}]');cur=await pg.evaluate("()=>__t.S.tool")
         if cur!=t:miss.append(t)
     check(f'alle {len(tools)} Werkzeuge per Klick erreichbar',not miss,str(miss))
-    await pg.click('[data-tg=bau]');vis=await pg.is_visible('#tools [data-tool=wall]');await pg.click('[data-tool=select]');await pg.keyboard.press('w');t1=await pg.evaluate("()=>__t.S.tool");vis2=await pg.is_visible('#tools [data-tool=wall]')
-    check('Gruppe zuklappbar; Tastenkürzel W öffnet sie wieder',not vis and t1=='wall' and vis2)
+    await pg.click('[data-tab=ein]');vis=await pg.evaluate("()=>!!document.querySelector('#tools [data-tool=wall]')");await pg.click('[data-tool=select]');await pg.keyboard.press('w');t1=await pg.evaluate("()=>__t.S.tool");vis2=await pg.evaluate("()=>!!document.querySelector('#tools [data-tool=wall]')")
+    check('Anderer Reiter blendet Bauen-Werkzeuge aus; Tastenkürzel W zeigt sie wieder (ab V5.5 Reiter)',not vis and t1=='wall' and vis2)
     keys={'v':'select','w':'wall','g':'rail','a':'room','p':'poly','d':'door','f':'window','e':'furn','s':'col','t':'text','m':'measure','h':'roof','l':'light','k':'clad','i':'cove','x':'equip','y':'water','j':'elev','q':'quest','o':'pv','n':'stairs','u':'void'};bad=[]
     for k,t in keys.items():
         await pg.keyboard.press('Escape');await pg.keyboard.press(k);cur=await pg.evaluate("()=>__t.S.tool")
@@ -136,7 +136,7 @@ async def main():
         m_=await newpage(ctx,W,H);sc2,cl2,fi2,zo2=helpers(m_)
         pa=await m_.eval_on_selector('#plan','e=>{const r=e.getBoundingClientRect();return r.width*r.height}');share=pa/(W*H)
         check(f'{W}px: Planfläche hat Vorrang',share>(.55 if W<500 else .6),f'{share*100:.0f} % der Fläche')
-        await m_.click('[data-floor=EG]');await zo2(38,20,16,14);await m_.click('[data-tg=ein]');await m_.click('#tools [data-tool=furn]');t=await m_.evaluate("()=>__t.S.tool");await m_.click('#tools .tg0 [data-tool=select]')
+        await m_.click('[data-floor=EG]');await zo2(38,20,16,14);await m_.click('[data-tab=ein]');await m_.click('#tools [data-tool=furn]');t=await m_.evaluate("()=>__t.S.tool");await m_.click('#tools .tg0 [data-tool=select]')
         check(f'{W}px: Werkzeug aus Gruppe wählbar',t=='furn')
         await cl2(39.9,19.5);sh=await m_.evaluate("()=>[document.body.classList.contains('sheet'),__t.S.sel&&__t.S.sel.k]");vis=await m_.is_visible('[data-iwd]')
         check(f'{W}px: Antippen zeigt Eigenschaften als aufziehbares Feld',sh==[True,'item'] and vis,str(sh))

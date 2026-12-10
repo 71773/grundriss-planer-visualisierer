@@ -21,6 +21,7 @@ Offline-Planer (eine HTML-Datei) für das Haus in Chavakachcheri North, Jaffna, 
 | V5.2 | Variantenvergleich nebeneinander oder überlagert (gleicher Massstab, synchron, Kennwerte A/B/B − A, Blatt im Übergabepaket), Werkzeuggruppen, Katalogsuche mit «Zuletzt verwendet», Wandabstand für Möbel, Ebenen «Bearbeitbar / Sichtbar und gesperrt / Ausgeblendet», dauerhafte Masslinien, aufklappbare Bereiche, Smartphone/Tablet mit aufziehbarem Eigenschaftenfeld und «Nur ansehen», Paketvorlagen Familie/Architekt/Elektriker mit Vorschau – siehe `docs/V5.2_AENDERUNGEN.md` |
 | V5.3 | Vermasster Gebäudeschnitt (Werkzeug «Schnitt», Taste B: geschnittene und sichtbare Bauteile, Decke, Treppe, Podest, Geländer, Dach, Koten und lichte Höhen, Unterzug nur als Annahme, Blatt im Übergabepaket) und Innenkamera (Werkzeug «Kamera», Taste C: gespeicherte Blickpunkte für alle Varianten, typische Blickpunkte, Bild-Export, Blatt «Innenansichten», Kameras in «Nur ansehen») – siehe `docs/V5.3_AENDERUNGEN.md` |
 | V5.4 | Lieferung 1 des Folgeauftrags ab V5.3: Öffnungen im Schnitt an den echten Kanten, gleiche Deckenunterkante (FFB OG − 15 cm) in Kamera/3D und Schnitt, «Galerie → Luftraum» wenn das Sofa nicht sichtbar ist, PNG-Name mit Variante; Rechtsklick beendet Werkzeuge, Fangabstand 1 mm…10 cm bzw. ⅛"…1' getrennt vom sichtbaren Raster, Alt bzw. «Frei platzieren», Raumflächen genau bearbeiten – siehe `docs/V5.4_AENDERUNGEN.md` |
+| V5.5 | Lieferung 2 des Folgeauftrags ab V5.3: Werkzeug-Reiter Bauen/Einrichten/Haustechnik/Prüfen, Panel-Reiter Objekt/Räume/Ansicht/Hilfe, einklappbare und breitenverstellbare Leisten, Ansichten Architektur/Elektro/Klima-Wasser/Alle mit Beschriftungs-Vorrang, Hilfe «So geht's» mit Suche; Architekten-PDF EN/TA aus demselben Planstand (Hinweis-, Mass-, Fassadenleitungs- und Rückmeldeblatt, Kennungen, ⅛″, Glossar, Fachprüfungsstatus); Fassadenleitungen FW/AW/KM/KD; «Auflager ungeklärt – Tragwerk prüfen» als verortete Fragen; Masslinien mit Massbezug – siehe `docs/V5.5_AENDERUNGEN.md` |
 
 ## Entwicklung
 - Quelle: `src/src.html` (+ eingebettete Ressourcen `src/assets/`), bauen mit `python3 src/build.py`
@@ -30,7 +31,9 @@ Offline-Planer (eine HTML-Datei) für das Haus in Chavakachcheri North, Jaffna, 
 - Regressionstest Geräte im 3D: `python3 tests/test_geraete_3d.py`
 - Regressionstest Luftraum und Treppen: `python3 tests/test_luftraum_treppe.py`
 - Abnahmetest V5.1.1: `python3 tests/test_v511.py` (Vergleichswerte gegen V5.1 brauchen `test-output/dbg51ref.html`, gebaut aus dem V5.1-Stand)
+- Abnahmetest V5.5: `python3 tests/test_v55.py` (Referenzprojekt grundriss-haus_2026-11-30, Oberfläche bei 1366×768, 1920×1080, 125 %, Tablet, Smartphone)
 - Abnahmetest V5.4: `python3 tests/test_v54.py` (Referenzprojekt grundriss-haus_2026-11-30)
+- Ab V5.5 öffnen die Tests vor einem Klick den Reiter, in dem das Bedienelement liegt (`tests/tabnav.py`, wird von `tests/common.py` und `tests/run_legacy.sh` geladen)
 - Abnahmetest V5.3: `python3 tests/test_v53.py` (Schnitt gegen Referenzgeometrie, Kamera durch Galerie/Decke, JSON-Rundlauf, Familien- und Architekten-PDF)
 - Abnahmetest V5.2: `python3 tests/test_v52.py` (Desktop, 768 px, 390 px; erzeugt Familien- und Elektriker-PDF aus demselben Planstand)
 - Methode Kühllast: `docs/KUEHLLAST.md`
