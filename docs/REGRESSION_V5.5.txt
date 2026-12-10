@@ -1,0 +1,22 @@
+test_v55: Ergebnis: 65 OK, 0 Fehler
+test_v54: Ergebnis: 35 bestanden, 0 nicht bestanden
+test_v53: Ergebnis: 38 bestanden, 0 nicht bestanden
+test_v52: Ergebnis: 52 bestanden, 0 nicht bestanden
+test_v511: Ergebnis: 36 bestanden, 0 nicht bestanden
+test_luftraum_treppe: Ergebnis: 46 bestanden, 0 nicht bestanden
+test_geraete_3d: Ergebnis: 11 bestanden, 0 nicht bestanden
+test_pv_auswahl: Ergebnis: 23 bestanden, 0 nicht bestanden
+test50: Fehler: keine
+test49: Fehler: keine
+test48: Fehler: keine
+test_load: Fehler: keine
+t16	Fehler: keine
+t16b	Fehler: keine
+t16c	Fehler: keine
+t15_47	Fehler: keine
+t14d_47	Fehler: keine
+t12f_47	  Fehler: keine
+t13c_47	Fehler: keine
+t5g_47	no errors
+t11e_47	no errors
+FERTIG

@@ -85,7 +85,17 @@ async def main():
                     q=o['pts'][0] if o.get('pts') else [o.get('x'),o.get('y')]
                     if (o.get('mount')=='ceil' or (o.get('t')=='strip' and o.get('mount')!='wall')) and o.get('z') is not None and o['z']>uk+1e-9 and q[0] is not None and any(pip_(r['pts'],q[0],q[1]) for r in V['rooms']):o['z']=round(o['z']-.5,3)
             return J
-        J=v54(J)
+        def v55(J):
+            # seit V5.5 einmalig: Raumkennungen EG-Rnn / OG-Rnn (fehlende ergänzt, bestehende bleiben)
+            J=json.loads(json.dumps(J))
+            for f,pre in [(J['EG'],'EG')]+[(v,'OG') for v in J['og']]:
+                used={r.get('code') for r in f['rooms'] if r.get('code')};n=1
+                for r in f['rooms']:
+                    if r.get('code'):continue
+                    while f'{pre}-R{n:02d}' in used:n+=1
+                    r['code']=f'{pre}-R{n:02d}';used.add(r['code'])
+            return J
+        J=v55(v54(J))
         keys=lambda st:json.dumps([st['EG'],[{k:x for k,x in v.items()} for v in st['og']],st['offers'],st.get('climate'),st['qs'],st['elevs'],st['lgroups']],sort_keys=True)
         check('V5.0-Projekt vollständig geöffnet (Geschosse, Varianten, Angebote, Klima, Fragen, Gruppen)',keys(s)==keys({k:x for k,x in J.items() if k!='_snaps'}))
         check('Planstände übernommen',await q.evaluate("()=>__t.snaps().length")==len(J['_snaps']))

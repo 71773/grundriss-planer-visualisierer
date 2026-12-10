@@ -26,7 +26,8 @@ async def main():
     nm=await pg.evaluate("([a,b])=>[__t.getState().og[a].name,__t.getState().og[b].name,(__t.getState().og[a].voids||[]).length,__t.getState().og[b].voids.length]",[A,B])
     check('Variante kopiert, Galerie nur in B',nm[2]==0 and nm[3]==1,str(nm))
     print('== 2 Schnittwerkzeug: zwei Klicks, Name, Ansicht ==')
-    tb=await pg.evaluate("()=>['sect','cam'].map(k=>{const b=document.querySelector(`#tools [data-tool=${k}]`);return b&&[b.closest('.tgrp').dataset.g||b.closest('.tgrp').querySelector('.tgh')?.textContent,b.textContent.trim(),!!b.querySelector('svg path,svg rect')]})")
+    await pg.click('#tools [data-tab=pr]')  # ab V5.5: Reiter statt Klappgruppen
+    tb=await pg.evaluate("()=>['sect','cam'].map(k=>{const b=document.querySelector(`#tools [data-tool=${k}]`);return b&&[document.querySelector('#tools [data-tab].on').textContent,b.textContent.trim(),!!b.querySelector('svg path,svg rect')]})")
     check('Knöpfe «Schnitt» und «Kamera» in der Gruppe «Prüfen», mit Symbol',tb[0] and tb[1] and all('Prüfen' in str(x[0]) or 'pr'==x[0] for x in tb) and tb[0][2] and tb[1][2],str(tb))
     await pg.click('#tools [data-tool=cam]');t0=await pg.evaluate("()=>__t.S.tool");await pg.click('#tools [data-tool=select]')
     check('Kamera-Werkzeug per Knopf wählbar',t0=='cam',t0)
