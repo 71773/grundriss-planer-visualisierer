@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grundriss-Planer Haus V5.3</title>
+<title>Grundriss-Planer Haus V5.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -280,11 +280,14 @@ body.viewonly .camr input[type=range]{width:150px;height:28px}
 @media(max-width:600px){.camr input[type=range]{width:90px}.camr{font-size:12px}}
 body.xopen .vo{display:none!important}
 #secS{touch-action:none;cursor:grab}
+/* V5.4 */
+#freebtn{font-size:13px;padding:0 10px}#freebtn.on{background:#fde047;border-color:#ca8a04;font-weight:600}
+details.vx{margin:4px 0 8px}details.vx>summary{cursor:pointer;font-size:13px;color:var(--mute);padding:3px 0}
 </style>
 </head>
 <body>
 <header class="top">
- <div class="brand"><b>Grundriss-Planer V5.3</b><span>Proposed House · 42' × 32' · Chavakachcheri North, Jaffna</span></div>
+ <div class="brand"><b>Grundriss-Planer V5.4</b><span>Proposed House · 42' × 32' · Chavakachcheri North, Jaffna</span></div>
  <div class="seg" id="floors"><button data-floor="EG">Erdgeschoss</button><button data-floor="OG">Obergeschoss</button></div>
  <div class="ogbar" id="ogbar"><select id="ogsel" aria-label="OG-Variante"></select><button id="ogcopy" title="Aktuelle OG-Variante kopieren">Kopieren</button><button id="ognew">+ Neu</button><button id="ogmore">Variante …</button><button id="cmpbtn" title="Zwei OG-Varianten nebeneinander im gleichen Massstab vergleichen">Vergleichen</button></div>
  <div class="spacer"></div>
@@ -497,7 +500,7 @@ const TPL=[['A','A – Familie: 5 Zimmer + Balkon','Familienraum über Küche/Wo
  ['T','OG – offene Terrasse','Entwurf mit offener Terrasse über dem Familienraum, Brüstung zur Aussenseite',tplT]];
 const COLS=()=>[[0,y0],[xa,y0],[0,0],[xa,0],[xd,0],[xf,0],[0,y2],[xa,y2],[xd,y2],[xf,y2],[0,y3],[xb,y3],[xd,y3],[xf,y3],[0,y4],[xb,y4],[xc,y4],[xe,y4],[xf,y4],[xb,y5],[xc,y5],[xe,y5]].map(([x,y])=>({id:uid('c'),x,y,s:.9}));
 const DEFSET={unit:'ftin',snap:.25,ortho:true,furn:true,dims:false,tags:true,eave:true,under:0,ghost:.3,check:true,H:10,lang:'de',paper:'A4',siteIn:true,ovFirst:false,roof2d:true,rsnap:true,lightL:true,recent:[]};
-function migrate(x){qMigrate(x);v53Migrate(x);x.v=2;x.settings={...DEFSET,...(x.settings||{})};if(!Array.isArray(x.cols))x.cols=[];for(const f of[x.EG,...x.og]){for(const k of['walls','openings','rooms','items','labels','roofs','lights','devs','wires','clads','apps','zones','water','pv'])if(!Array.isArray(f[k]))f[k]=[];for(const r of f.rooms)if(r.open===undefined)r.open=r.color===COL.aussen}for(const v of x.og)if(!Array.isArray(v.cols))v.cols=[];if(!(x.ogi>=0&&x.ogi<x.og.length))x.ogi=0;if(!Array.isArray(x.lgroups))x.lgroups=[];if(!Array.isArray(x.risers))x.risers=[];if(!Array.isArray(x.offers))x.offers=[];if(!Array.isArray(x.qs))x.qs=[];if(!Array.isArray(x.elevs))x.elevs=[];for(const v of x.og)if(!v.vid)v.vid=uid('ov');if(x.settings.appL===undefined)x.settings.appL=true;if((x.v3||0)<1){x.v3=1;if(!x.og.some(v=>v.name==='OG – offene Terrasse')){x.og.push({name:'OG – offene Terrasse',...tplT(),cols:[]});x.ogi=x.og.length-1}}return x}
+function migrate(x){qMigrate(x);v53Migrate(x);v54Migrate(x);x.v=2;x.settings={...DEFSET,...(x.settings||{})};if(!Array.isArray(x.cols))x.cols=[];for(const f of[x.EG,...x.og]){for(const k of['walls','openings','rooms','items','labels','roofs','lights','devs','wires','clads','apps','zones','water','pv'])if(!Array.isArray(f[k]))f[k]=[];for(const r of f.rooms)if(r.open===undefined)r.open=r.color===COL.aussen}for(const v of x.og)if(!Array.isArray(v.cols))v.cols=[];if(!(x.ogi>=0&&x.ogi<x.og.length))x.ogi=0;if(!Array.isArray(x.lgroups))x.lgroups=[];if(!Array.isArray(x.risers))x.risers=[];if(!Array.isArray(x.offers))x.offers=[];if(!Array.isArray(x.qs))x.qs=[];if(!Array.isArray(x.elevs))x.elevs=[];for(const v of x.og)if(!v.vid)v.vid=uid('ov');if(x.settings.appL===undefined)x.settings.appL=true;if((x.v3||0)<1){x.v3=1;if(!x.og.some(v=>v.name==='OG – offene Terrasse')){x.og.push({name:'OG – offene Terrasse',...tplT(),cols:[]});x.ogi=x.og.length-1}}return x}
 function defaults(){const st={v:1,settings:{...DEFSET},cols:COLS(),EG:buildEG(),og:[],ogi:0};state=st;
  for(const t of TPL.slice(0,4))st.og.push({name:t[1],...t[3]()});return migrate(st)}
 
@@ -526,7 +529,7 @@ function parseL(v){let s=String(v).trim().toLowerCase().replace(/[’′‘`´]/
  if(m=s.match(/^(\d*\.?\d+) ?(?:"|''|in|inch|zoll)$/))return +m[1]/12;
  if(/^-?\d*\.?\d+$/.test(s)){const x=+s;return st().unit==='m'?x/FTM:x}
  return NaN}
-const snapV=v=>{const s=st().snap;return s?Math.round(v/s)*s:v};
+const snapV=v=>{const s=st().snap;return s&&!freeOn()?Math.round(v/s)*s:v};
 function wI(w){const dx=w.x2-w.x1,dy=w.y2-w.y1,L=hyp(dx,dy)||1e-6;return{L,ux:dx/L,uy:dy/L,nx:-dy/L,ny:dx/L,ang:Math.atan2(dy,dx)*180/Math.PI}}
 function projW(w,x,y){const i=wI(w);return{t:(x-w.x1)*i.ux+(y-w.y1)*i.uy,d:(x-w.x1)*i.nx+(y-w.y1)*i.ny,L:i.L}}
 function nearestWall(f,x,y,maxd){let b=null;for(const w of f.walls){const p=projW(w,x,y);if(p.t<-.2||p.t>p.L+.2)continue;const ad=Math.abs(p.d);if(ad<maxd&&(!b||ad<b.ad))b={w,ad,...p}}return b}
@@ -618,7 +621,7 @@ const catOf=c=>Object.keys(COL).find(k=>COL[k]===c)||'neutral';
 function wallPieces(f,w){const i=wI(w),ops=f.openings.filter(o=>o.wall===w.id).map(o=>({o,a:o.pos-o.w/2,b:o.pos+o.w/2})).sort((p,q)=>p.a-q.a);
  const segs=[];let s=-w.t/2;for(const p of ops){if(p.a>s)segs.push([s,p.a]);s=Math.max(s,p.b)}if(i.L+w.t/2>s)segs.push([s,i.L+w.t/2]);return{i,ops,segs}}
 
-const APPV='v5.3';let state,LOADERR=null;
+const APPV='v5.4';let state,LOADERR=null;
 try{const raw=localStorage.getItem(KEY);if(raw){let s=null;try{s=JSON.parse(raw)}catch(e){LOADERR={raw,msg:'Der gespeicherte Entwurf ist beschädigt (kein gültiges JSON).'}}
  if(s){if(s.EG&&Array.isArray(s.og)&&s.og.length){try{state=migrate(s);if((s._app||'')!==APPV){try{if(!localStorage.getItem(KEY+'-vor-'+APPV))localStorage.setItem(KEY+'-vor-'+APPV,raw)}catch(e){}}}catch(e){state=null;LOADERR={raw,msg:'Der gespeicherte Entwurf konnte nicht übernommen werden ('+(e&&e.message||e)+').'}}}
   else if(!LOADERR)LOADERR={raw,msg:'Der gespeicherte Entwurf hat ein unbekanntes Format.'}}}}catch(e){}
@@ -697,8 +700,8 @@ function wallG(f,w,cls,withOps,extra=''){const{i,ops,segs}=wallPieces(f,w);let s
 let RL='de',RP='';
 function render2D(exp,O={}){if(S.v3&&!exp)return;
  const s=st(),og=O.floor?O.floor==='OG':S.floor==='OG',f=O.f||cur(),P=O.pid||'',lang=O.lang||'de',T=L10[lang],k=exp?.05:1/view.s,fs=exp?(O.fs||.95):Math.min(1.15,Math.max(.42,12*k)),showF=O.furn??s.furn,o=[];RL=lang;RP=P;RDET=!!O.detail;
- const gm=s.unit==='m'?.5/FTM:1,gM=s.unit==='m'?1/FTM:5;
- o.push(`<style>${SVGCSS}.halo{stroke-width:${n3(exp?.16:3*k)}px}</style><defs><pattern id="${P}gm" width="${n3(gm)}" height="${n3(gm)}" patternUnits="userSpaceOnUse"><path d="M${n3(gm)} 0H0V${n3(gm)}" fill="none" stroke="#ebebe5" stroke-width="${n3(k)}"/></pattern><pattern id="${P}gM" width="${n3(gM)}" height="${n3(gM)}" patternUnits="userSpaceOnUse"><path d="M${n3(gM)} 0H0V${n3(gM)}" fill="none" stroke="#dcdcd4" stroke-width="${n3(1.2*k)}"/></pattern><pattern id="${P}hatch" width=".7" height=".7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".7" height=".7" fill="#f3f3ef"/><path d="M0 0V.7" stroke="#bdbdb5" stroke-width=".09"/></pattern><pattern id="${P}terr" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 .6H1.2" stroke="#6f9a5c" stroke-width=".07" opacity=".55"/></pattern><marker id="${P}ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth=".6" markerHeight=".6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>`);
+ const[gm,gM]=exp?(s.unit==='m'?[.5/FTM,1/FTM]:[1,5]):gridSteps(k),gOff=!exp&&s.gridV==='off';
+ o.push(`<style>${SVGCSS}.halo{stroke-width:${n3(exp?.16:3*k)}px}</style><defs><pattern id="${P}gm" width="${n3(gm)}" height="${n3(gm)}" patternUnits="userSpaceOnUse"><path d="M${n3(gm)} 0H0V${n3(gm)}" fill="none" stroke="${gOff?'none':'#ebebe5'}" stroke-width="${n3(k)}"/></pattern><pattern id="${P}gM" width="${n3(gM)}" height="${n3(gM)}" patternUnits="userSpaceOnUse"><path d="M${n3(gM)} 0H0V${n3(gM)}" fill="none" stroke="${gOff?'none':'#dcdcd4'}" stroke-width="${n3(1.2*k)}"/></pattern><pattern id="${P}hatch" width=".7" height=".7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".7" height=".7" fill="#f3f3ef"/><path d="M0 0V.7" stroke="#bdbdb5" stroke-width=".09"/></pattern><pattern id="${P}terr" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 .6H1.2" stroke="#6f9a5c" stroke-width=".07" opacity=".55"/></pattern><marker id="${P}ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth=".6" markerHeight=".6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>`);
  if(O.light&&exp)o.push('<rect x="-500" y="-500" width="1000" height="1000" fill="#fff"/><g opacity=".5">');
  o.push(exp?`<rect x="-500" y="-500" width="1000" height="1000" fill="#fff"/>`:`<rect data-bg="1" x="-500" y="-500" width="1000" height="1000" fill="url(#${P}gm)"/><rect x="-500" y="-500" width="1000" height="1000" fill="url(#${P}gM)" pointer-events="none"/>`);
  if(s.under>0&&!exp)o.push(`<image href="${UNDER}" x="${UL.x}" y="${UL.y}" width="${UL.w}" height="${UL.h}" opacity="${s.under}" preserveAspectRatio="none" pointer-events="none"/>`);
@@ -781,7 +784,7 @@ function tmpG(fs){let s='';const t=S.tmp;
 
 /* ---------- Fang ---------- */
 const orthoOn=e=>st().ortho!==!!e.shiftKey;
-function snapPt(p,o={}){const tol=9/view.s,f=cur(),cand=[];
+function snapPt(p,o={}){if(freeOn()&&!o.roofs){const q={x:p.x,y:p.y};if(o.from&&o.ortho){if(Math.abs(p.x-o.from.x)>=Math.abs(p.y-o.from.y))q.y=o.from.y;else q.x=o.from.x}return q}const tol=9/view.s,f=cur(),cand=[];
  if(o.roofs)for(const r of f.roofs||[]){if(r.id===o.exclRoof&&r.mesh){r.mesh.V.forEach((v,i)=>{if(i!==o.exclV)cand.push([v[0],v[1]])});continue}for(const q of roofGeom(r).V)cand.push([q[0],q[1]])}
  if(!o.grid){for(const w of f.walls){if(w.id===o.excl)continue;cand.push([w.x1,w.y1],[w.x2,w.y2])}if(S.floor==='OG')for(const w of state.EG.walls)cand.push([w.x1,w.y1],[w.x2,w.y2]);for(const c of colsOf(S.floor==='OG',f))cand.push([c.x,c.y]);for(const r of f.rooms){if(r.id===o.excl)continue;for(const q of r.pts)cand.push(q)}}
  let q={x:p.x,y:p.y},ax=null;
@@ -799,9 +802,9 @@ const moveConn=(c,w)=>{for(const q of c){q.w['x'+q.e]=w['x'+q.m];q.w['y'+q.e]=w[
 SV.addEventListener('contextmenu',e=>e.preventDefault());
 SV.addEventListener('pointerdown',e=>{e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();SV.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
  if(ptrs.size===2){const[a,b]=[...ptrs.values()];if(drag&&(drag.mode==='move'||drag.mode==='handle'))end();drag={mode:'pinch',d0:hyp(a[0]-b[0],a[1]-b[1]),v0:{...view},m0:[(a[0]+b[0])/2,(a[1]+b[1])/2]};return}
- const p=toPlan(e),T=S.tool,f=cur();
+ const p=toPlan(e),T=S.tool,f=cur();S.alt=e.altKey;
  if(S.viewOnly||e.button===1||space){drag={mode:'pan',sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};return}
- if(e.button===2){endChain();S.poly=null;S.tmp=null;S.lpoly=null;render2D();return}
+ if(e.button===2){rightEnd();return}
  if(S.pickWall){pickWallClick(p,e);return}
  if(S.pickComp){pickClick(p,e);return}
  if(S.pickCtl&&(T==='light'||T==='select')){pickCtlClick(p,e);return}
@@ -834,7 +837,7 @@ SV.addEventListener('pointerdown',e=>{e.preventDefault();if(document.activeEleme
  if(T==='col')return change(()=>{const q=snapPt(p),c={id:uid('c'),x:q.x,y:q.y,s:.9};(S.floor==='OG'?vcols(f):state.cols).push(c);S.sel={k:'col',id:c.id}});
  if(T==='text'){change(()=>{const q=snapPt(p,{grid:true}),l={id:uid('l'),x:q.x,y:q.y,text:'Text',size:1};f.labels.push(l);S.sel={k:'label',id:l.id}});setTool('select');setTimeout(()=>{const i=$('#pf-text');if(i){i.focus();i.select()}},30);return}
  if(T==='measure'){const q=snapPt(p);S.meas={a:q,b:q};drag={mode:'meas'};render2D()}});
-SV.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);const p=toPlan(e);S.cursor=p;if(S.sc0||S.cm0)render2D();
+SV.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);const p=toPlan(e);S.cursor=p;S.alt=e.altKey;if(S.sc0||S.cm0)render2D();
  if(drag?.mode==='pinch'){if(ptrs.size<2)return;const[a,b]=[...ptrs.values()],d=hyp(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],r=SV.getBoundingClientRect(),v=drag.v0;
   const ns=Math.min(120,Math.max(2,v.s*d/drag.d0)),px=v.x+(drag.m0[0]-r.left)/v.s,py=v.y+(drag.m0[1]-r.top)/v.s;view.s=ns;view.x=px-(m[0]-r.left)/ns;view.y=py-(m[1]-r.top)/ns;applyView();return}
  if(drag?.mode==='pan'){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;view.x=drag.vx-dx/view.s;view.y=drag.vy-dy/view.s;applyView();return}
@@ -979,7 +982,7 @@ function closePoly(){if(S.poly&&S.poly.length>=3&&S.tool==='roof'){const pts=S.p
 function placeOpening(p){const nw=nearestWall(cur(),p.x,p.y,2.5);if(!nw)return toast('Näher an eine Wand klicken');const dr=S.tool==='door',wd=dr?S.opt.doorW:S.opt.winW;
  change(()=>{const o={id:uid('o'),wall:nw.w.id,pos:clampPos(nw.w,snapV(nw.t),wd),kind:dr?S.opt.doorKind:S.opt.winKind,w:wd,hinge:0,side:nw.d>=0?1:-1,label:''};cur().openings.push(o);S.sel={k:'op',id:o.id}})}
 function hud(p){const t={clad:'Wandseite oder Säule anklicken · Teilfläche: entlang der Wand ziehen',cove:'Raum anklicken, dann Deckenkanten wählen oder frei zeichnen',equip:plHud()||'Klick setzt das Gerät · Klick auf Symbol wählt',water:'Gefälle ziehen · Ablauf, Fallrohr klicken · Rinne: Punkte, Doppelklick beendet',elev:'Wandseite anklicken',stairs:'Klick setzt die Treppe im EG · Treppe ziehen verschiebt · R dreht',void:(S.opt.vdm==='sel'?'Luftraum anklicken und ziehen':S.opt.vdm==='poly'?'Eckpunkte klicken, Startpunkt schliesst':'Zwei Ecken klicken'),pv:(S.opt.pvm==='sel'?'PV-Objekt anklicken und ziehen · Griffe verschieben Ecken':'Neu zeichnen: Eckpunkte klicken, Startpunkt schliesst · Wechselrichter/Batterie: Klick'),quest:'Klick setzt eine nummerierte Frage',light:plHud()||'Klick setzt · LED-Band und Leitungsweg: Eckpunkte klicken, Doppelklick beendet · Klick auf Symbol wählt',select:'Klicken wählt · Ziehen verschiebt · Leerfläche ziehen = Ansicht verschieben',wall:S.chain?'Nächster Punkt · Doppelklick/Esc beendet':'Startpunkt klicken',rail:'Brüstung/Geländer zeichnen wie Wand',room:'Rechteck aufziehen',poly:S.poly?'Punkte setzen · auf Startpunkt oder Enter schliesst':'Ersten Eckpunkt klicken',door:'Auf eine Wand klicken',window:'Auf eine Wand klicken',furn:'Klicken platziert '+FURN[S.opt.furn].n,col:'Klicken setzt Stütze (gilt für alle Geschosse)',text:'Klicken setzt Text',measure:'Ziehen misst',roof:S.opt.roofMode==='rect'?'Dachfläche als Rechteck aufziehen':(S.poly?'Eckpunkte setzen · Enter oder Startpunkt schliesst':'Ersten Eckpunkt des Dachs klicken')}[S.tool];
- $('#hud').textContent=(p?`x ${fmtL(p.x)}  y ${fmtL(p.y)}  ·  `:'')+t}
+ $('#hud').textContent=(p?`x ${fmtL(p.x)}  y ${fmtL(p.y)}  ·  `:'')+t+hudSnap()}
 
 /* ---------- Tastatur ---------- */
 addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;if(S.viewOnly)return;if($('#modal').classList.contains('on'))return;
@@ -1042,7 +1045,7 @@ function stripLen(o){let L=0;for(let i=1;i<(o.pts||[]).length;i++)L+=hyp(o.pts[i
 function ptAlong(pts,d){for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],l=hyp(b[0]-a[0],b[1]-a[1]);if(d<=l||i===pts.length-1){const t=l?Math.max(0,Math.min(1,d/l)):0;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}d-=l}return pts[0]}
 function nextCode(f,p,fl){const pre=(fl?fl+'-':'')+p,re=new RegExp('^'+pre.replace('-','\\-')+'(\\d+)$');let m=0;const all=fl?[...LA(f),...LA(f,'devs'),...LA(f,'wires'),...LA(f,'clads'),...LA(f,'apps'),...LA(f,'water'),...LA(f,'pv')]:p==='G'?state.lgroups||[]:state.risers||[];for(const o of all){const r=re.exec(o.code||'');if(r)m=Math.max(m,+r[1])}return pre+String(m+1).padStart(2,'0')}
 function roofUnder(f,x,y){let best=null;for(const r of f.roofs||[]){if(!r.pts||r.pts.length<3)continue;const G=roofGeom(r);for(const fc of G.F){const P=fc.map(i=>G.V[i]);if(!pip(P,x,y))continue;const fp=fitPl(P);if(!fp||fp.n[2]<.05)continue;const z=(+r.base||0)+fp.c[2]-(fp.n[0]*(x-fp.c[0])+fp.n[1]*(y-fp.c[1]))/fp.n[2];if(best==null||z<best)best=z}}return best}
-function ceilZ(f,x,y){const r=roofUnder(f,x,y),H=st().H;return r!=null?Math.min(H,r):H}
+function ceilZ(f,x,y){const r=roofUnder(f,x,y),H=f===state.EG&&ogFloorAt(x,y)?st().H-SLABT:st().H;return r!=null?Math.min(H,r):H}
 function defZ(o,f){const x=o.pts?o.pts[0][0]:o.x,y=o.pts?o.pts[0][1]:o.y,d=LT[o.t]||{};
  if(o.mount==='roof'){const r=roofUnder(f,x,y);return r!=null?n3(r-.15):null}if(o.mount==='ceil')return n3(ceilZ(f,x,y)-(o.t==='strip'&&o.dir==='up'?.75:.15));if(o.mount==='pend')return 7;if(o.mount==='floor')return o.t==='path'?2.6:.05;return d.z||6.5}
 function defConn(t){return t==='strip'?CONN[2]:t==='facade'||t==='path'||t==='floorspot'?CONN[3]:t==='wall'||t==='step'?CONN[1]:CONN[0]}
@@ -1203,7 +1206,7 @@ const plDef=lt=>LT[lt]||EQ[lt]||LT.custom;
 const plLT=()=>S.tool==='equip'?(S.opt.eq||'socket'):(S.opt.lt||'ceiling');
 /* Fang für Leuchten: Hilfsraster (falls eingeschaltet), sonst normaler Fang; dazu Führungslinien zu vorhandenen
    Leuchten auf derselben Achse (Achsen des Hilfsrasters). */
-function lpSnap(p,excl,raw){const h=hg(),F=hgFrame(),f=cur(),tol=8/view.s;let q;
+function lpSnap(p,excl,raw){if(freeOn())return{x:p.x,y:p.y,G:[]};const h=hg(),F=hgFrame(),f=cur(),tol=8/view.s;let q;
  if(h.snap){const[s,t]=toF(F,p.x,p.y),r=frF(F,Math.round(s/F.st)*F.st,Math.round(t/F.st)*F.st);q={x:r[0],y:r[1]}}else q=raw?{x:p.x,y:p.y}:snapPt(p);
  let[s,t]=toF(F,q.x,q.y),bs=null,bt=null,ds=tol,dt=tol;
  if(h.snap){ds=dt=1e-3}/* beim Einrasten bleibt der Rasterpunkt; Linien zeigen nur exakt gleiche Achsen */
@@ -1939,7 +1942,7 @@ function railSeg(F,a,b,za,h,t,li,top){const L=hyp(b[0]-a[0],b[1]-a[1]);if(L<.05|
  const zb=top(zt-.14);if(zb>za+.1)F.push({p:[[...Q(0,0),za+.04],[...Q(L,0),za+.04],[...Q(L,0),zb],[...Q(0,0),zb]],n:[nx,ny,0],col:'#8fbcd2',lvl:li,pass:1,a:.4,two:1,frame:1});
  bx(0,L,t==='glasswood'?.13:.05,zt-.14,zt,t==='glasswood'?'#a8774a':'#9aa3a8');bx(0,L,.06,za,za+.1,'#8a8f96')}
 function openFaces3D(F,v,z0,li,top){const rooms=v.rooms||[];for(const op of openingsOf(v)){const P=op.P;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=hyp(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;let nx=(b[1]-a[1])/L,ny=-(b[0]-a[0])/L;if(pip(P,mx+nx*.05,my+ny*.05)){nx=-nx;ny=-ny}
-  if(!rooms.some(r=>pip(r.pts,mx+nx*.3,my+ny*.3)))continue;F.push({p:[[a[0],a[1],z0-.45],[b[0],b[1],z0-.45],[b[0],b[1],z0+.02],[a[0],a[1],z0+.02]],n:[-nx,-ny,0],col:'#dcd8cf',lvl:li,pass:0,a:1,two:1})}}
+  if(!rooms.some(r=>pip(r.pts,mx+nx*.3,my+ny*.3)))continue;F.push({p:[[a[0],a[1],z0-SLABT],[b[0],b[1],z0-SLABT],[b[0],b[1],z0+.02],[a[0],a[1],z0+.02]],n:[-nx,-ny,0],col:'#dcd8cf',lvl:li,pass:0,a:1,two:1})}}
  for(const r of openRails(v))railSeg(F,r.a,r.b,z0+.02,r.h,r.t,li,top)}
 
 /* ---------- Prüfung: Kennwerte, Prüfprofil, Konflikte in EG und allen OG-Varianten ---------- */
@@ -2329,9 +2332,9 @@ function toolOpts(){const T=S.tool;if(T==='sect')return sectOpts();if(T==='cam')
    Schnitte (state.sects) und Kameras (state.cams) gelten für das ganze Haus, nicht je OG-Variante.
    Beim Variantenwechsel bleiben alle Parameter gleich; gezeichnet wird jeweils die gewählte Variante. */
 const I53={
- de:{sect:'Gebäudeschnitt',cams:'Innenansichten',cut:'geschnitten',vis:'sichtbar dahinter',asm:'angenommen',ffbEG:'FFB EG',ffbOG:'FFB OG',ukD:'UK Decke',clear:'lichte Höhe',slab:'Decke',slabA:'Deckenstärke angenommen',rail:'Geländer',podest:'Podest',ant:'Antritt',aus:'Austritt',stair:'Treppe',steps:'Steigungen',beamA:'Unterzug angenommen',beamN:'Unterzüge: keine modelliert, keine angenommen',open:'Treppenöffnung',void:'Luftraum',crown:'bis Wandkrone',roof:'bis Dach',eye:'Augenhöhe',tilt:'Neigung',fov:'Bildwinkel',look:'Blickrichtung',fl:{EG:'Erdgeschoss',OG:'Obergeschoss'},base:'Standhöhe',ext:'Aussenmass im Schnitt',roofN:'Dach (Dachfläche, Stärke angenommen)',crownL:'Wandkrone',roofL:'UK Dach',lookTo:'Blick in Pfeilrichtung',note:'Schnitt aus dem Planmodell. Decken- und Bodenplattenstärke angenommen (15 cm), Dachaufbau und Fundamente nicht dargestellt. Vor Ausführung durch Architekt bzw. Ingenieur prüfen.',camNote:'Innenansicht aus dem Planmodell, ohne Materialien und Kunstlicht – zur Orientierung.',v:'Variante'},
- en:{sect:'Building section',cams:'Interior views',cut:'cut',vis:'visible beyond',asm:'assumed',ffbEG:'FFL ground floor',ffbOG:'FFL upper floor',ukD:'Soffit',clear:'clear height',slab:'Slab',slabA:'Slab thickness assumed',rail:'Railing',podest:'Landing',ant:'Start',aus:'Exit',stair:'Stair',steps:'risers',beamA:'Beam assumed',beamN:'Beams: none modelled, none assumed',open:'Stair opening',void:'Void',crown:'to wall top',roof:'to roof',eye:'Eye height',tilt:'Tilt',fov:'Field of view',look:'Direction',fl:{EG:'Ground floor',OG:'Upper floor'},base:'Standing level',ext:'Overall in section',roofN:'Roof (roof surface, thickness assumed)',crownL:'Wall top',roofL:'Roof soffit',lookTo:'View in arrow direction',note:'Section from the plan model. Slab and ground slab thickness assumed (15 cm); roof build-up and foundations not shown. To be checked by architect or engineer before construction.',camNote:'Interior view from the plan model, without materials or artificial light – for orientation.',v:'Variant'},
- ta:{sect:'கட்டிடக் குறுக்குவெட்டு',cams:'உள் காட்சிகள்',cut:'வெட்டப்பட்டது',vis:'பின்னால் தெரிவது',asm:'அனுமானம்',ffbEG:'தரைத்தள தரை மட்டம்',ffbOG:'மேல்தள தரை மட்டம்',ukD:'தளத் தட்டின் அடி',clear:'உள் உயரம்',slab:'தளத் தட்டு',slabA:'தளத் தட்டு தடிமன் அனுமானம்',rail:'கைப்பிடி',podest:'இடைமேடை',ant:'தொடக்கம்',aus:'வெளியேறல்',stair:'படிக்கட்டு',steps:'படிகள்',beamA:'உத்தரம் (அனுமானம்)',beamN:'உத்தரங்கள்: மாதிரியில் இல்லை, அனுமானிக்கப்படவில்லை',open:'படிக்கட்டு திறப்பு',void:'வெற்றிடம்',crown:'சுவர் உச்சி வரை',roof:'கூரை வரை',eye:'கண் உயரம்',tilt:'சாய்வு',fov:'பார்வைக் கோணம்',look:'பார்வை திசை',fl:{EG:'தரைத்தளம்',OG:'மேல்தளம்'},base:'நிற்கும் உயரம்',ext:'குறுக்குவெட்டில் வெளி அளவு',roofN:'கூரை (தடிமன் அனுமானம்)',crownL:'சுவர் உச்சி',roofL:'கூரை அடி',lookTo:'அம்புக்குறி திசையில் பார்வை',note:'திட்ட மாதிரியிலிருந்து குறுக்குவெட்டு. தளத் தட்டு தடிமன் 15 செ.மீ. என அனுமானம்; கூரை அமைப்பு மற்றும் அடித்தளம் காட்டப்படவில்லை. கட்டுமானத்திற்கு முன் கட்டிடக் கலைஞர் அல்லது பொறியாளர் சரிபார்க்க வேண்டும்.',camNote:'திட்ட மாதிரியிலிருந்து உள் காட்சி – பொருட்கள் மற்றும் செயற்கை ஒளி இல்லாமல், வழிகாட்டலுக்கு மட்டும்.',v:'மாற்று வடிவம்'}};
+ de:{sect:'Gebäudeschnitt',cams:'Innenansichten',cut:'geschnitten',vis:'sichtbar dahinter',asm:'angenommen',ffbEG:'FFB EG',ffbOG:'FFB OG',ukD:'UK Decke',clear:'lichte Höhe',slab:'Decke',slabA:'Deckenstärke angenommen',rail:'Geländer',podest:'Podest',ant:'Antritt',aus:'Austritt',stair:'Treppe',steps:'Steigungen',beamA:'Unterzug angenommen',beamN:'Unterzüge: keine modelliert, keine angenommen',open:'Treppenöffnung',void:'Luftraum',crown:'bis Wandkrone',roof:'bis Dach',eye:'Augenhöhe',tilt:'Neigung',fov:'Bildwinkel',look:'Blickrichtung',fl:{EG:'Erdgeschoss',OG:'Obergeschoss'},base:'Standhöhe',ext:'Aussenmass im Schnitt',roofN:'Dach (Dachfläche, Stärke angenommen)',crownL:'Wandkrone',door:'Tür',dbl:'Doppeltür',slide:'Schiebetür',win:'Fenster',vent:'Lüftung',roofL:'UK Dach',lookTo:'Blick in Pfeilrichtung',note:'Schnitt aus dem Planmodell. Decken- und Bodenplattenstärke angenommen (15 cm), Dachaufbau und Fundamente nicht dargestellt. Vor Ausführung durch Architekt bzw. Ingenieur prüfen.',camNote:'Innenansicht aus dem Planmodell, ohne Materialien und Kunstlicht – zur Orientierung.',v:'Variante'},
+ en:{sect:'Building section',cams:'Interior views',cut:'cut',vis:'visible beyond',asm:'assumed',ffbEG:'FFL ground floor',ffbOG:'FFL upper floor',ukD:'Soffit',clear:'clear height',slab:'Slab',slabA:'Slab thickness assumed',rail:'Railing',podest:'Landing',ant:'Start',aus:'Exit',stair:'Stair',steps:'risers',beamA:'Beam assumed',beamN:'Beams: none modelled, none assumed',open:'Stair opening',void:'Void',crown:'to wall top',roof:'to roof',eye:'Eye height',tilt:'Tilt',fov:'Field of view',look:'Direction',fl:{EG:'Ground floor',OG:'Upper floor'},base:'Standing level',ext:'Overall in section',roofN:'Roof (roof surface, thickness assumed)',crownL:'Wall top',door:'Door',dbl:'Double door',slide:'Sliding door',win:'Window',vent:'Vent',roofL:'Roof soffit',lookTo:'View in arrow direction',note:'Section from the plan model. Slab and ground slab thickness assumed (15 cm); roof build-up and foundations not shown. To be checked by architect or engineer before construction.',camNote:'Interior view from the plan model, without materials or artificial light – for orientation.',v:'Variant'},
+ ta:{sect:'கட்டிடக் குறுக்குவெட்டு',cams:'உள் காட்சிகள்',cut:'வெட்டப்பட்டது',vis:'பின்னால் தெரிவது',asm:'அனுமானம்',ffbEG:'தரைத்தள தரை மட்டம்',ffbOG:'மேல்தள தரை மட்டம்',ukD:'தளத் தட்டின் அடி',clear:'உள் உயரம்',slab:'தளத் தட்டு',slabA:'தளத் தட்டு தடிமன் அனுமானம்',rail:'கைப்பிடி',podest:'இடைமேடை',ant:'தொடக்கம்',aus:'வெளியேறல்',stair:'படிக்கட்டு',steps:'படிகள்',beamA:'உத்தரம் (அனுமானம்)',beamN:'உத்தரங்கள்: மாதிரியில் இல்லை, அனுமானிக்கப்படவில்லை',open:'படிக்கட்டு திறப்பு',void:'வெற்றிடம்',crown:'சுவர் உச்சி வரை',roof:'கூரை வரை',eye:'கண் உயரம்',tilt:'சாய்வு',fov:'பார்வைக் கோணம்',look:'பார்வை திசை',fl:{EG:'தரைத்தளம்',OG:'மேல்தளம்'},base:'நிற்கும் உயரம்',ext:'குறுக்குவெட்டில் வெளி அளவு',roofN:'கூரை (தடிமன் அனுமானம்)',crownL:'சுவர் உச்சி',door:'கதவு',dbl:'இரட்டைக் கதவு',slide:'நகர்வுக் கதவு',win:'ஜன்னல்',vent:'காற்றோட்டம்',roofL:'கூரை அடி',lookTo:'அம்புக்குறி திசையில் பார்வை',note:'திட்ட மாதிரியிலிருந்து குறுக்குவெட்டு. தளத் தட்டு தடிமன் 15 செ.மீ. என அனுமானம்; கூரை அமைப்பு மற்றும் அடித்தளம் காட்டப்படவில்லை. கட்டுமானத்திற்கு முன் கட்டிடக் கலைஞர் அல்லது பொறியாளர் சரிபார்க்க வேண்டும்.',camNote:'திட்ட மாதிரியிலிருந்து உள் காட்சி – பொருட்கள் மற்றும் செயற்கை ஒளி இல்லாமல், வழிகாட்டலுக்கு மட்டும்.',v:'மாற்று வடிவம்'}};
 const L53=l=>I53[l]||I53.de;
 const sectsL=()=>state.sects||[],camsL=()=>state.cams||[];
 function v53Migrate(x){if(!Array.isArray(x.sects))x.sects=[];if(!Array.isArray(x.cams))x.cams=[]}
@@ -2354,9 +2357,9 @@ function sectData0(s){const F=secFrame(s),H=st().H,E=state.EG,O=curOG(),D={F,H,L
  const clip=iv=>iv.map(([a,b])=>[Math.max(0,a),Math.min(F.L,b)]).filter(([a,b])=>b-a>1e-4);
  for(const[f,z0,lv]of[[E,0,'EG'],[O,H,'OG']]){
   for(const w of f.walls){const P=wallPoly(w),i=wI(w),rail=w.kind==='rail',glass=w.kind==='glass',wh=rail?3.3:H,kind=rail?'rail':glass?'glass':'wall',iv=clip(lineIv(P,F));
-   if(iv.length){for(const[u0,u1]of iv){const pm=F.P((u0+u1)/2),lx=(pm[0]-w.x1)*i.ux+(pm[1]-w.y1)*i.uy,op=f.openings.find(o=>o.wall===w.id&&lx>=o.pos-o.w/2-1e-6&&lx<=o.pos+o.w/2+1e-6);let zs=[[0,wh]];
-     if(op){const[sl,hd]=OPZ(op.kind);zs=[];if(sl>0)zs.push([0,sl]);if(hd<wh)zs.push([hd,wh]);D.ops.push({u0,u1,z0:z0+sl,z1:z0+Math.min(hd,wh),kind:op.kind,label:op.label||'',lv})}
-     for(const[za,zb]of zs)D.cut.push({u0,u1,z0:z0+za,z1:z0+zb,kind,lv,id:w.id})}continue}
+   if(iv.length){for(const[u0,u1]of iv)for(const[a,b,op]of secSplit(F,w,i,f,u0,u1)){let zs=[[0,wh]];
+     if(op){const[sl,hd]=OPZ(op.kind);zs=[];if(sl>0)zs.push([0,sl]);if(hd<wh)zs.push([hd,wh]);D.ops.push({u0:a,u1:b,z0:z0+sl,z1:z0+Math.min(hd,wh),kind:op.kind,label:op.label||'',lv,id:op.id})}
+     for(const[za,zb]of zs)D.cut.push({u0:a,u1:b,z0:z0+za,z1:z0+zb,kind,lv,id:w.id})}continue}
    const ws=P.map(q=>F.W(q[0],q[1]));if(Math.min(...ws)<=0)continue;const us=P.map(q=>F.U(q[0],q[1])),u0=Math.max(0,Math.min(...us)),u1=Math.min(F.L,Math.max(...us));if(u1-u0<.04)continue;
    const par=Math.abs(i.ux*F.dx+i.uy*F.dy)>.9,ops=par?f.openings.filter(o=>o.wall===w.id).map(o=>{const[sl,hd]=OPZ(o.kind),a=F.U(w.x1+i.ux*(o.pos-o.w/2),w.y1+i.uy*(o.pos-o.w/2)),b=F.U(w.x1+i.ux*(o.pos+o.w/2),w.y1+i.uy*(o.pos+o.w/2));return{u0:Math.min(a,b),u1:Math.max(a,b),z0:z0+sl,z1:z0+Math.min(hd,wh),kind:o.kind}}):[];
    D.vis.push({u0,u1,z0,z1:z0+wh,d:Math.min(...ws),lv,kind,ops})}
@@ -2402,7 +2405,7 @@ function sectSVG(D,o={}){const X=L53(o.lang||'de'),F=D.F,L=D.L,H=D.H,fs=o.fs||.6
  for(const b of D.base)g+=R(b.u0,b.u1,b.z0,b.z1,`fill="url(#sh)" stroke="#555" stroke-width="${sw}"`);
  for(const s0 of D.slab)g+=R(s0.u0,s0.u1,s0.z0,s0.z1,'fill="#3f3f3f"');
  for(const c of D.cut)g+=R(c.u0,c.u1,c.z0,c.z1,`fill="${c.kind==='glass'?'#7fb6cf':c.kind==='rail'?'#6b7280':'#1f1f1f'}"`);
- for(const p of D.ops)g+=R(p.u0,p.u1,p.z0,p.z1,`fill="none" stroke="#1f1f1f" stroke-width="${sw}" stroke-dasharray="${n3(fs*.25)} ${n3(fs*.18)}"`);
+ for(const p of D.ops)g+=R(p.u0,p.u1,p.z0,p.z1,`fill="none" stroke="#1f1f1f" stroke-width="${sw}" stroke-dasharray="${n3(fs*.25)} ${n3(fs*.18)}"`);for(const p of D.ops)g+=opLbl(D,p,X,fs,xs);
  for(const s0 of D.steps.filter(x=>x.cut))g+=R(s0.u0,s0.u1,Math.max(0,s0.z-D.stair.r-STWAIST),s0.z,'fill="#333"');
  for(const l of D.lands.filter(x=>x.cut))g+=R(l.u0,l.u1,l.z-STWAIST,l.z,'fill="#333"');
  for(const r of D.rails){g+=R(r.u-.05,r.u+.05,r.z0,r.z1,`fill="${r.t==='glass'||r.t==='glasswood'?'#7fb6cf':'#374151'}"`);if(r.t==='glasswood')g+=R(r.u-.12,r.u+.12,r.z1-.14,r.z1,'fill="#9a6b3f"')}
@@ -2516,10 +2519,10 @@ function camPreset(k){const E=state.EG,H=st().H;let c=null;
  if(k==='gs'){const V=state.og;let vd=(curOG().voids||[]).find(v=>v.pts&&v.pts.length>2);for(let i=0;i<V.length&&!vd;i++)vd=(V[i].voids||[]).find(v=>v.pts&&v.pts.length>2);const so=E.items.find(i=>/sofa/i.test(i.type));if(!vd)return toast('Keine OG-Variante mit Luftraum – zuerst einen Luftraum zeichnen');if(!so)return toast('Kein Sofa im EG gefunden');
   const sp=[so.x,so.y],vv=V.find(v=>(v.voids||[]).includes(vd))||curOG(),OPv=openingsOf(vv),P=vd.pts,n=P.length,cands=[],blocked=(q,m)=>{for(let t=0;t<=1.0001;t+=1/12){const x=q[0]+(m[0]-q[0])*t,y=q[1]+(m[1]-q[1])*t;if(vv.walls.some(w=>w.kind!=='rail'&&distSeg(x,y,[w.x1,w.y1],[w.x2,w.y2])<w.t/2+.05))return true}return false};
   for(let i=0;i<n;i++){const A=P[i],B=P[(i+1)%n],L=hyp(B[0]-A[0],B[1]-A[1]);if(L<1)continue;let nx=(B[1]-A[1])/L,ny=-(B[0]-A[0])/L;const m=[(A[0]+B[0])/2,(A[1]+B[1])/2];if(pip(P,m[0]+nx*.1,m[1]+ny*.1)){nx=-nx;ny=-ny}
-   for(const off of[1.5,2.2,3]){const q=[m[0]+nx*off,m[1]+ny*off];if(!vv.rooms.some(r=>pip(r.pts,q[0],q[1]))||OPv.some(o=>pip(o.P,q[0],q[1]))||vv.walls.some(w=>distSeg(q[0],q[1],[w.x1,w.y1],[w.x2,w.y2])<w.t/2+.7)||blocked(q,m))continue;cands.push({q,L});break}}
+   for(const off of[2.2,3,1.5]){const q=[m[0]+nx*off,m[1]+ny*off];if(!vv.rooms.some(r=>pip(r.pts,q[0],q[1]))||OPv.some(o=>pip(o.P,q[0],q[1]))||vv.walls.some(w=>distSeg(q[0],q[1],[w.x1,w.y1],[w.x2,w.y2])<w.t/2+.7)||blocked(q,m))continue;cands.push({q,L});break}}
   if(!cands.length)return toast('Kein freier Standpunkt am Luftraum gefunden – Kamera bitte von Hand setzen');
   const through=q=>{let k=0;for(let t=1;t<20;t++){const x=q[0]+(sp[0]-q[0])*t/20,y=q[1]+(sp[1]-q[1])*t/20;if(pip(P,x,y))k++}return k};for(const c0 of cands)c0.th=through(c0.q);cands.sort((a,b)=>b.th-a.th||b.L-a.L);const best=cands[0];
-  if(best.th)c=mkCam('Galerie → Sofa','OG',best.q,sp,0,1.5);else{c=mkCam('Galerie → Sofa','OG',best.q,pcen(P),0,1.5);toast('Das Sofa ist durch diesen Luftraum nicht zu sehen – die Kamera blickt auf die Mitte des Luftraums.')}}
+  {const vix=state.og.indexOf(vv);for(const c0 of cands){if(!c0.th)continue;const c1=mkCam('Galerie → Sofa','OG',c0.q,sp,0,1.5);if(camSees(c1,vix,so)){c=c1;break}}if(!c){c=mkCam('Galerie → Luftraum','OG',best.q,pcen(P),0,1.5);toast('Das Sofa ist von der Galerie aus nicht zu sehen – angelegt als «Galerie → Luftraum».')}}}
  if(k==='po'){const it=E.items.find(isStair);if(!it)return toast('Keine Treppe im EG');const g=stairGeo(it),ld=(g.lands||[])[0];if(!ld)return toast('Diese Treppe hat kein Podest');const a=pcen(ld.p.map(q=>stW(it,q))),b=stW(it,g.E);c=mkCam('Podest → OG-Austritt','EG',a,b,ld.z,H+3)}
  if(!c)return;change(()=>(state.cams=state.cams||[]).push(c));setTool('select');S.sel={k:'cam',id:c.id};renderAll();camShow(c.id)}
 const CV={on:false,id:null,vi:0,tmp:null};
@@ -2533,7 +2536,7 @@ function camOvRender(){if(!CV.on)return;const c=camCur();if(!c){camClose();retur
  $('#camT').textContent=`${c.name} · ${c.fl} · Variante «${state.og[CV.vi].name}»${S.viewOnly?' · nur ansehen (Änderungen werden nicht gespeichert)':''}`}
 function camSet(k,v){const c=camCur();if(!c)return;c[k]=v;if(!CV.tmp)persist();camOvRender()}
 function camBind(){const r=$('#camv'),cv=$('#camC');let dr=null;
- r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='camX')camClose();if(b.id==='camPng'){const c=camCur();const a=document.createElement('a');a.href=camImage(c,CV.vi,1600,1000);a.download=`Innenansicht_${(c.name||'Kamera').replace(/[^\w\-äöüÄÖÜ]+/g,'_')}.png`;document.body.appendChild(a);a.click();a.remove()}});
+ r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='camX')camClose();if(b.id==='camPng'){const c=camCur();const a=document.createElement('a');a.href=camImage(c,CV.vi,1600,1000);a.download=`Innenansicht_${camSafe(c.name||'Kamera')}_${camSafe(state.og[CV.vi].name)}.png`;document.body.appendChild(a);a.click();a.remove()}});
  r.addEventListener('change',e=>{const t=e.target;if(t.id==='camSel'){const c=camsL().find(x=>x.id===t.value);CV.id=t.value;CV.tmp=S.viewOnly&&c?clone(c):null;camOvRender()}if(t.id==='camVar'){CV.vi=+t.value;camOvRender()}});
  r.addEventListener('input',e=>{const t=e.target,m=/^cam_(eye|tilt|fov|yaw)$/.exec(t.id);if(!m)return;const v=+t.value;if(!isFinite(v))return;camSet(m[1],m[1]==='eye'?n3(v/FTM):v)});
  cv.addEventListener('pointerdown',e=>{const c=camCur();if(!c)return;dr={x:e.clientX,y:e.clientY,yaw:+c.yaw||0,tilt:+c.tilt||0};cv.setPointerCapture(e.pointerId)});
@@ -2541,7 +2544,7 @@ function camBind(){const r=$('#camv'),cv=$('#camC');let dr=null;
  const up=()=>{if(dr&&!CV.tmp)persist();dr=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  cv.addEventListener('wheel',e=>{e.preventDefault();const c=camCur();if(!c)return;camSet('fov',Math.max(30,Math.min(110,Math.round((+c.fov||70)+Math.sign(e.deltaY)*3))))},{passive:false})}
 function voCams(){return camsL().map(c=>`<button data-vocam="${c.id}">${esc(c.name)}</button>`).join('')}
-function camPages(o,T){const X=L53(o.lang),C=camsL().filter(c=>c.pdf!==false),out=[];for(let i=0;i<C.length;i+=2){const fig=C.slice(i,i+2).map(c=>`<figure style="margin:0 0 4mm;text-align:center"><img src="${camImage(c,state.ogi,1400,875)}" style="width:${o.paper==='A3'?240:150}mm;max-width:100%;border:1px solid #ccc;display:block;margin:0 auto"><figcaption style="font-size:8.5pt;margin-top:1.5mm;text-align:left"><b>${esc(c.name)}</b> · ${esc(X.fl[c.fl]||c.fl)} · ${esc(X.eye)} ${((+c.eye||5.25)*FTM).toFixed(2)} m${+c.base?` · ${esc(X.base)} ${lvT(+c.base)} m`:''} · ${esc(X.look)} ${Math.round(+c.yaw||0)}° · ${esc(X.tilt)} ${Math.round(+c.tilt||0)}° · ${esc(X.fov)} ${Math.round(+c.fov||70)}°</figcaption></figure>`).join('');
+function camPages(o,T){const X=L53(o.lang),C=camsL().filter(c=>c.pdf!==false),out=[];for(let i=0;i<C.length;i+=2){const fig=C.slice(i,i+2).map(c=>`<figure style="margin:0 0 4mm;text-align:center"><img src="${camImage(c,state.ogi,1400,875)}" style="width:${o.paper==='A3'?240:150}mm;max-width:100%;border:1px solid #ccc;display:block;margin:0 auto"><figcaption style="font-size:8.5pt;margin-top:1.5mm;text-align:left"><b>${esc(c.name)}</b> · ${esc(X.fl[c.fl]||c.fl)} · ${esc(X.v)} «${esc(curOG().name)}» · ${esc(X.eye)} ${((+c.eye||5.25)*FTM).toFixed(2)} m${+c.base?` · ${esc(X.base)} ${lvT(+c.base)} m`:''} · ${esc(X.look)} ${Math.round(+c.yaw||0)}° · ${esc(X.tilt)} ${Math.round(+c.tilt||0)}° · ${esc(X.fov)} ${Math.round(+c.fov||70)}°</figcaption></figure>`).join('');
   out.push(page({...o,scaleTxt:''},T,X.cams,curOG().name,`<div class="pp" style="justify-content:flex-start;align-items:stretch">${fig}</div><div class="pb" style="flex:none"><p style="font-size:7.5pt;color:#555;margin:0">${esc(X.camNote)}</p></div>`,''))}return out}
 
 /* ---------- Ereignisse und Start ---------- */
@@ -2560,6 +2563,62 @@ function v53Init(){IC.sect='<path d="M3 10h14" stroke-dasharray="4 2 1 2"/><path
  if(!TGRP[4][2].includes('sect'))TGRP[4][2].push('sect','cam');for(const l of[['sect','Schnittlinien','sect'],['cam','Kameras','cam']])if(!LAYERS.some(x=>x[0]===l[0]))LAYERS.push(l);
  PKTPL.fam.sh.includes('cams')||PKTPL.fam.sh.push('cams');PKTPL.arch.sh.includes('sect')||PKTPL.arch.sh.push('sect','cams');
  toolsRender();sectBind();camBind();addEventListener('resize',()=>{if(CV.on)camOvRender()})}
+
+/* ===================== V5.4: Korrekturen V5.3, Zeichenbedienung =====================
+   Rechtsklick beendet Werkzeuge, getrennte Einstellung von sichtbarem Raster und Fangabstand,
+   freies Platzieren (Alt oder Schalter), genaue Bearbeitung von Raumflächen,
+   Decke über EG mit angenommener Stärke in Kamera und Schnitt gleich. */
+const nq=v=>Math.round(v*1e6)/1e6;
+const freeOn=()=>!!(S.freeP||S.alt);
+/* Fangabstand und sichtbares Raster */
+const SNAPM=[[.001/FTM,'1 mm'],[.005/FTM,'5 mm'],[.01/FTM,'1 cm'],[.05/FTM,'5 cm'],[.1/FTM,'10 cm'],[0,'frei']];
+const SNAPI=[[1/96,'⅛"'],[1/24,'½"'],[1/12,'1"'],[.25,'3"'],[.5,'6"'],[1,"1'"],[0,'frei']];
+const GRIDM=[.001,.005,.01,.05,.1,.5,1,5,10,50].map(m=>m/FTM),GRIDI=[1/96,1/12,.5,1,5,10,50,100];
+function gridSteps(k){const L=st().unit==='m'?GRIDM:GRIDI,px=1/k;let i=L.findIndex(s=>s*px>=14);if(i<0)i=L.length-3;const mi=L[i],ma=L[Math.min(L.length-1,i+2)];S.gstep=[mi,ma];return[mi,ma]}
+function snapName(v){const L=st().unit==='m'?SNAPM:SNAPI;if(!v)return'frei';const b=L.reduce((a,x)=>x[0]&&Math.abs(x[0]-v)<Math.abs(a[0]-v)?x:a,L[0]);return Math.abs(b[0]-v)<1e-9?b[1]:fmtL(v)}
+function gridName(v){if(st().unit==='m'){const m=v*FTM;return m<.0095?`${Math.round(m*1000)} mm`:m<.95?`${Math.round(m*100)} cm`:`${Math.round(m)} m`}const i=v*12;return i<1?`${Math.round(i*8)}/8"`:i<12?`${Math.round(i)}"`:`${Math.round(v)}'`}
+function hudSnap(){if(S.v3)return'';if(freeOn())return`  ·  Frei platzieren${S.alt?' (Alt)':''}`;const s=st().snap;return`  ·  Fang ${snapName(s)}${st().gridV==='off'?'':S.gstep?`  ·  Raster ${gridName(S.gstep[0])}`:''}`}
+/* Rechtsklick auf der Planfläche: Entwurf verwerfen, Werkzeug beenden, Auswahl aktiv */
+function rightEnd(){if(drag&&(drag.mode==='move'||drag.mode==='handle'))return;drag=null;
+ if(S.tool!=='select'){setTool('select');toast('Werkzeug beendet – Auswahl aktiv')}else{S.tmp=null;S.marq=null;render2D()}}
+/* Raumfläche genau bearbeiten */
+function fmtE(ft){if(st().unit==='m')return`${(ft*FTM).toFixed(3)} m`;return fmtIn8(ft)}
+function fmtIn8(ft){const neg=ft<0;let e=Math.round(Math.abs(ft)*96);const F=Math.floor(e/96);e-=F*96;const I=Math.floor(e/8),r=e%8;const fr=r?['','⅛','¼','⅜','½','⅝','¾','⅞'][r]:'';return`${neg?'-':''}${F}' ${I}${fr?' '+fr:''}"`}
+const fmtA2=a=>st().unit==='m'?`${(a*M2).toFixed(2)} m²`:`${a.toFixed(1)} ft² · ${(a*M2).toFixed(2)} m²`;
+function roomEditRows(o){const bb=bbox(o.pts),rect=isRect(o.pts);let h='<h4 style="margin:10px 0 4px">Genau bearbeiten</h4>';
+ if(rect)h+=row('Breite',`<input type="text" data-rm="w" value="${esc(fmtE(bb[2]-bb[0]))}">`)+row('Tiefe',`<input type="text" data-rm="h" value="${esc(fmtE(bb[3]-bb[1]))}">`);
+ h+=row('Verschieben',`<input type="text" data-rm="dx" placeholder="→ 0" aria-label="nach rechts verschieben" style="width:46%"><input type="text" data-rm="dy" placeholder="↓ 0" aria-label="nach unten verschieben" style="width:46%">`)+'<p class="hint" style="margin:-2px 0 6px">Distanz mit Einheit, z.B. «5 cm», «-0,5 m», «3"». Rechts und unten positiv. Wände bleiben stehen.</p>';
+ h+=`<details class="vx"><summary>Eckpunkte (${o.pts.length})</summary>${o.pts.map((p,i)=>row(`Ecke ${i+1}`,`<input type="text" data-rp="${i}:x" value="${esc(fmtE(p[0]))}" aria-label="Ecke ${i+1} x"><input type="text" data-rp="${i}:y" value="${esc(fmtE(p[1]))}" aria-label="Ecke ${i+1} y">`)).join('')}</details>`;
+ return h+row('Fläche genau',`<b data-rarea>${fmtA2(area(o.pts))}</b>`)}
+function v54Change(t,d,o){if(!o||S.sel?.k!=='room')return false;
+ if(d.rm){const v=parseL(t.value);if(isNaN(v)){toast('Mass nicht erkannt – z.B. «300,5 cm» oder «3,005 m»');renderPanel();return true}
+  change(()=>{const bb=bbox(o.pts);if(d.rm==='w'&&v>0){const x0=bb[0],x1=bb[2];o.pts=o.pts.map(([x,y])=>[Math.abs(x-x1)<1e-6?nq(x0+v):x,y])}
+   else if(d.rm==='h'&&v>0){const y0=bb[1],y1=bb[3];o.pts=o.pts.map(([x,y])=>[x,Math.abs(y-y1)<1e-6?nq(y0+v):y])}
+   else if(d.rm==='dx')o.pts=o.pts.map(([x,y])=>[nq(x+v),y]);else if(d.rm==='dy')o.pts=o.pts.map(([x,y])=>[x,nq(y+v)])});return true}
+ if(d.rp){const[i,ax]=d.rp.split(':'),v=parseL(t.value);if(isNaN(v)){toast('Mass nicht erkannt');renderPanel();return true}change(()=>{const p=o.pts[+i];if(p)p[ax==='x'?0:1]=nq(v)});return true}
+ return false}
+/* Decke über dem EG: gemeinsame Unterkante für 3D, Kamera und Schnitt */
+function ogFloorAt(x,y){const v=curOG();return(v.rooms||[]).some(r=>pip(r.pts,x,y))&&!inOpening(x,y,v)}
+function v54Migrate(x){const s=x.settings||(x.settings={});if(s.ceilRef==='slab')return;const SL=.5,H=+s.H||10,uk=H-SL,E=x.EG,n=[],V=(x.og||[])[x.ogi||0]||{rooms:[]},under=(px,py)=>(V.rooms||[]).some(r=>pip(r.pts,px,py));
+ for(const k of['lights','apps'])for(const o of E&&E[k]||[]){const ceilish=o.mount==='ceil'||o.t==='strip'&&o.mount!=='wall',q=o.pts?o.pts[0]:[o.x,o.y];if(ceilish&&o.z!=null&&+o.z>uk+1e-9&&q&&under(q[0],q[1])){o.z=Math.round((+o.z-SL)*1000)/1000;n.push(o.code||o.id)}}
+ s.ceilRef='slab';if(n.length)setTimeout(()=>{try{toast(`${n.length} Deckenleuchten im EG an die angenommene Deckenunterkante angepasst (15 cm tiefer)`)}catch(e){}},900)}
+/* Bezeichnung von Öffnungen im Schnitt */
+function opLbl(D,p,X,fs,xs){if(Math.abs(p.u1-p.u0)<fs*3.4)return'';const zl=p.lv==='OG'?D.H:0,nm={door:X.door,double:X.dbl,slide:X.slide,window:X.win,vent:X.vent}[p.kind]||X.door,low=p.z0-zl>1e-6,t=low?`${nm} ${((p.z0-zl)*FTM).toFixed(2)}–${((p.z1-zl)*FTM).toFixed(2)} m`:`${nm} ${((p.z1-p.z0)*FTM).toFixed(2)} m`;
+ return`<text x="${n3((xs(p.u0)+xs(p.u1))/2)}" y="${n3(-(p.z0+p.z1)/2)}" font-size="${n3(fs*.8)}" text-anchor="middle" fill="#1f1f1f">${esc(t)}</text>`}
+/* Schnitt: geschnittene Wand an den tatsächlichen Öffnungskanten unterteilen */
+function secSplit(F,w,i,f,u0,u1){const lx=u=>{const p=F.P(u);return(p[0]-w.x1)*i.ux+(p[1]-w.y1)*i.uy},la=lx(u0),lb=lx(u1),ops=f.openings.filter(o=>o.wall===w.id),cuts=[u0,u1];
+ if(Math.abs(lb-la)>1e-9)for(const o of ops)for(const e of[o.pos-o.w/2,o.pos+o.w/2]){const t=(e-la)/(lb-la);if(t>1e-9&&t<1-1e-9)cuts.push(u0+(u1-u0)*t)}
+ cuts.sort((a,b)=>a-b);const out=[];for(let k=0;k+1<cuts.length;k++){const a=cuts[k],b=cuts[k+1];if(b-a<1e-6)continue;const m=lx((a+b)/2);out.push([a,b,ops.find(o=>m>=o.pos-o.w/2-1e-6&&m<=o.pos+o.w/2+1e-6)||null])}return out}
+/* Sieht die Kamera das Sofa tatsächlich? Sichtstrahl der Bildmitte muss auf dem Sofa enden */
+function camSees(c,vi,so){const h=camHit(c,vi<0?state.ogi:vi,400,250,800,500),r=Math.max(+so.w||0,+so.h||0)/2+.6;return!!h&&Math.abs(h.p[0]-so.x)<=r&&Math.abs(h.p[1]-so.y)<=r&&h.z<4}
+const camSafe=s=>String(s||'').replace(/\s*→\s*/g,'-').replace(/[^\w\-äöüÄÖÜ]+/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');
+function v54Init(){
+ const z=document.querySelector('.zoom');if(z&&!$('#freebtn'))z.insertAdjacentHTML('afterbegin','<button id="freebtn" aria-pressed="false" title="Frei platzieren: ohne Raster und Einrasten. Gleiche Wirkung wie gedrückte Alt-Taste.">Frei platzieren</button>');
+ $('#freebtn').onclick=()=>{S.freeP=!S.freeP;$('#freebtn').classList.toggle('on',S.freeP);$('#freebtn').setAttribute('aria-pressed',S.freeP?'true':'false');hud(S.cursor);toast(S.freeP?'Frei platzieren: Raster und Einrasten aus':'Raster und Einrasten wieder aktiv')};
+ addEventListener('keydown',e=>{if(e.key==='Alt'){if(!S.alt){S.alt=true;hud(S.cursor)}e.preventDefault()}},true);
+ addEventListener('keyup',e=>{if(e.key==='Alt'){S.alt=false;e.preventDefault();hud(S.cursor)}},true);
+ addEventListener('blur',()=>{if(S.alt){S.alt=false;hud(S.cursor)}});
+ document.querySelector('aside.panel').addEventListener('click',e=>{const b=e.target.closest('[data-gridv]');if(b){st().gridV=b.dataset.gridv;persist();renderAll()}})}
 
 /* ---------- Verkleidung von Wandseiten und Säulen ----------
    Muster in Fuss, verankert am Wandanfang und am Geschossboden: der Massstab bleibt beim Vergrössern gleich.
@@ -2816,7 +2875,7 @@ function selProps(){if(mselOK())return mselPanel();const o=selObj();if(o&&S.sel?
    let pick='<p class="hint">Kante im Plan oder in der Liste anklicken.</p>';if(ei!=null&&o.pts[ei]){const E=edgeInfo(f,o,ei),cs=E.status==='none'?'del':E.status;pick=`<p style="margin:8px 0 6px"><b>Kante ${ei+1} (${edgeSide(o,E)}) wird zu:</b></p><div class="pal" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['wall','Wand'],['rail','Brüstung / Geländer'],['glass','Glasfront bodentief'],['del','Offen ohne Wand']].map(([kk,l])=>`<button data-ek="${kk}" class="${cs===kk?'on':''}">${l}</button>`).join('')}</div>`}
    return sec('Terrasse gestalten – '+esc(o.name),`<table class="rl">${rows}</table>${pick}<p class="hint">Geändert wird nur der Abschnitt zwischen den Terrassenecken. Anschliessende Wände und ihre Fenster bleiben.</p><div class="btns">${B('eundo','↶ Letzte Änderung zurück')}${B('edone','Fertig','pri')}</div>`)+sec('Raum',row('Name',inp('name',o.name))+row('Fläche',`<b>${fmtA(a)}</b>`))}
   b=(o.open?`<div class="btns" style="margin:0 0 10px">${B('edges','Terrassenkanten bearbeiten','pri')}</div>`:`<div class="btns" style="margin:0 0 10px">${B('terr','Als offene Terrasse gestalten','pri')}</div>`)+row('Name',inp('name',o.name))+row('Name EN',`<input type="text" data-pf="tr_en" value="${esc(o.tr?.en||'')}" placeholder="${esc(roomName({name:o.name},'en'))}">`)+row('Name தமிழ்',`<input type="text" data-pf="tr_ta" value="${esc(o.tr?.ta||'')}" placeholder="${esc(roomName({name:o.name},'ta'))}">`)+'<p class="hint" style="margin:-2px 0 6px">Nur für PDF/PNG. Leer = automatische Übersetzung (grau).</p>'
-   +`<label class="chk"><input type="checkbox" data-pf="open"${o.open?' checked':''}> Offene Terrasse / Aussenfläche</label>`+row('Farbe',swatch(o.color,'data-rc'))+row('Fläche',`<b>${fmtA(a)}</b>`)+(isRect(o.pts)?row('Masse',`${fmtL(bb[2]-bb[0])} × ${fmtL(bb[3]-bb[1])}`):'');
+   +`<label class="chk"><input type="checkbox" data-pf="open"${o.open?' checked':''}> Offene Terrasse / Aussenfläche</label>`+row('Farbe',swatch(o.color,'data-rc'))+row('Fläche',`<b>${fmtA(a)}</b>`)+(isRect(o.pts)?row('Masse',`${fmtL(bb[2]-bb[0])} × ${fmtL(bb[3]-bb[1])}`):'')+roomEditRows(o);
   if(S.floor==='OG')b+=row('Darunter (EG)',esc(underRoom(o)));
   if(S.floor==='OG'&&/bad|wc|dusche|küche|kueche|hwr|wasch/i.test(o.name)){const u=underRoom(o);b+=/bad|küche|hwr|vorraum/i.test(u)?'<div class="ok">Nasszelle liegt über Nasszelle/Küche – kurze Leitungswege.</div>':'<div class="warn">Keine Nasszelle darunter – neue Steig- und Abwasserleitung nötig.</div>'}
   if(o.open)b+='<p class="hint">Zählt als Aussenfläche. Absturzsicherung mit «Brüstung» entlang offener Kanten zeichnen.</p>';
@@ -2841,9 +2900,9 @@ function roomList(){const f=cur(),FA=floorAreas(f),si=FA.inside,so=FA.outside;le
  if(S.floor==='OG'){const sg=supportSegs();h+=`<h3 style="margin-top:14px">Variantenvergleich OG</h3><table class="vc"><tr><th>Variante</th><th>Zimmer</th><th>Innen</th><th>Aussen</th><th>ohne Auflager</th><th>Luftraum</th></tr>${state.og.map((v,i)=>{const VA=floorAreas(v),LS=voidStats(v),a=VA.inside,b=VA.outside;let z=0,u=0;for(const r of v.rooms)if(catOf(r.color)==='schlaf'&&!r.open)z++;for(const w of v.walls)if(w.kind==='wall'&&supportFrac(w,sg)<.97)u++;return `<tr${i===state.ogi?' style="font-weight:700"':''}><td>${esc(v.name.split('–')[0].trim())}</td><td>${z}</td><td>${st().unit==='m'?(a*M2).toFixed(0)+' m²':Math.round(a)+' ft²'}</td><td>${st().unit==='m'?(b*M2).toFixed(0)+' m²':Math.round(b)+' ft²'}</td><td>${u}</td><td>${LS.A>0?m2t(LS.A)+' · +'+m3t(LS.V):'–'}</td></tr>`}).join('')}</table>`}
  const rf=f.roofs||[];h+=`<h3 style="margin-top:14px">Dächer ${S.floor}${S.floor==='OG'?' · diese Variante':''}</h3>${rf.length?`<table class="rl">${rf.map((r,i)=>`<tr data-roof="${r.id}" class="${S.sel?.id===r.id?'on':''}"><td><span class="dot" style="background:${esc(r.color)}"></span>${i+1}. ${esc(RSHX[r.shape]||r.shape)}${r.shape==='gable'&&(+r.hipA||+r.hipB)?' (abgewalmt)':''} · ${esc(RMAT[r.mat].n)}</td><td>${Math.round(+r.pitch||0)}°</td></tr>`).join('')}</table>`:'<p class="hint">Keine Dächer. Werkzeug «Dach» links.</p>'}`;
  return h}
-function layersP(){const s=st(),og=S.floor==='OG',sn=s.unit==='m'?[[.01/FTM,'1 cm'],[.05/FTM,'5 cm'],[.1/FTM,'10 cm'],[0,'aus']]:[[1/12,'1"'],[.25,'3"'],[.5,'6"'],[1,"1'"],[0,'aus']];
+function layersP(){const s=st(),og=S.floor==='OG',sn=s.unit==='m'?SNAPM:SNAPI;
  const C=(k,l)=>`<label class="chk"><input type="checkbox" data-set="${k}"${s[k]?' checked':''}> ${l}</label>`;
- return `<h3>Ansicht & Raster</h3>${row('Einheit',`<div class="seg"><button data-unit="ftin" class="${s.unit==='ftin'?'on':''}">Fuss/Zoll</button><button data-unit="m" class="${s.unit==='m'?'on':''}">Meter</button></div>`)}${row('Fangraster',sel('snap',sn.reduce((b,x)=>Math.abs(x[0]-s.snap)<Math.abs(b-s.snap)?x[0]:b,sn[0][0]),sn,'data-set'))}
+ return `<h3>Ansicht & Raster</h3>${row('Einheit',`<div class="seg"><button data-unit="ftin" class="${s.unit==='ftin'?'on':''}">Fuss/Zoll</button><button data-unit="m" class="${s.unit==='m'?'on':''}">Meter</button></div>`)}${row('Raster sichtbar',`<div class="seg"><button data-gridv="auto" class="${s.gridV!=='off'?'on':''}">Nach Zoom</button><button data-gridv="off" class="${s.gridV==='off'?'on':''}">Aus</button></div>`)}${row('Fangabstand',sel('snap',sn.reduce((b,x)=>Math.abs(x[0]-s.snap)<Math.abs(b-s.snap)?x[0]:b,sn[0][0]),sn,'data-set'))}
  ${C('ortho','Ortho (nur 90°-Wände)')}${C('dims','Wandmasse zeigen')}${C('tags','Bezeichnungen D1/W1')}${C('eave','Dachrand und Schnitt T')}${C('roof2d','Dächer im Plan zeigen')}${og?C('check','Auflager prüfen (orange)'):''}
  ${row('Originalplan',`<input type="range" min="0" max="1" step=".05" data-set="under" value="${s.under}" aria-label="Originalplan einblenden">`)}${og?row('EG darunter',`<input type="range" min="0" max=".8" step=".05" data-set="ghost" value="${s.ghost}" aria-label="EG einblenden">`):''}${row('Geschosshöhe',`<input type="text" data-set="H" value="${fmtL(s.H)}">`)}`}
 let RPB=0,RPA=0;function renderPanel(){if(RPB){RPA=1;return}RPB=1;try{renderPanel0()}finally{RPB=0}if(RPA){RPA=0;setTimeout(renderPanel,0)}}
@@ -2905,6 +2964,7 @@ panel.addEventListener('change',e=>{const t=e.target,d=t.dataset,o=selObj();
  if(v51Change(t,d,o))return;
  if(v52Change(t,d,o))return;
  if(v53Change(t,d,o))return;
+ if(v54Change(t,d,o))return;
  if(d.pvf&&o&&S.sel?.k==='pv'){change(()=>{o[d.pvf]=t.value.trim()});return}
  if(d.lcf&&o&&S.sel?.k==='light'){change(()=>{if(d.lcf==='backup')o.backup=t.checked;else if(d.lcf==='pw'){const x=parseFloat(String(t.value).replace(',','.'));if(String(t.value).trim()==='')delete o.pw;else if(isFinite(x)&&x>=0)o.pw=x}else o.hrs=t.value.trim()});return}
  if(d.qf&&o&&S.sel?.k==='q'){change(()=>{o[d.qf]=t.value});return}
@@ -2949,7 +3009,7 @@ function faces3D(o={}){const F=[],s=st(),H=s.H,cap=(o.cap??S.cap3)?4.2:null,whic
  const OPN=openingsOf(curOG()),voids=OPN.map(o=>o.P),holesAt=(R,z)=>{const hs=floorHoles(R,OPN);return hs?hs.map(h=>h.map(([x,y])=>[x,y,z])):null};
  for(const[f,z0,li,isOG]of lv){const top=z=>cap?Math.min(z,z0+cap):z;
   for(const r of f.rooms)F.push({p:r.pts.map(([x,y])=>[x,y,z0+.02]),n:[0,0,1],col:r.open?'#cfc3a8':r.color,lvl:li,pass:0,a:1,floor:1,holes:li===1?holesAt(r.pts,z0+.02):null,deck:r.open});
-  if(li===1&&which==='both')for(const r of f.rooms)F.push({p:r.pts.slice().reverse().map(([x,y])=>[x,y,z0-.01]),n:[0,0,-1],col:'#efece4',lvl:li,pass:0,a:1,ceil:1,holes:holesAt(r.pts,z0-.01)});if(li===1)openFaces3D(F,f,z0,li,top);
+  if(li===1&&which==='both')for(const r of f.rooms)F.push({p:r.pts.slice().reverse().map(([x,y])=>[x,y,z0-SLABT]),n:[0,0,-1],col:'#efece4',lvl:li,pass:0,a:1,ceil:1,holes:holesAt(r.pts,z0-SLABT)});if(li===1)openFaces3D(F,f,z0,li,top);
   if(li===1&&which==='both')for(const v of voids)F.push({p:v.map(([x,y])=>[x,y,z0+.03]),n:[0,0,1],col:'#555',lvl:li,pass:0,a:0,outline:1});
   for(const w of f.walls){const{i,ops,segs}=wallPieces(f,w),rail=w.kind==='rail',glass=w.kind==='glass',wh=rail?3.3:H,col=rail?'#b8c4c9':'#f1efe9';
    const toW=(lx,ly)=>[w.x1+i.ux*lx+i.nx*ly,w.y1+i.uy*lx+i.ny*ly];
@@ -2966,7 +3026,7 @@ function faces3D(o={}){const F=[],s=st(),H=s.H,cap=(o.cap??S.cap3)?4.2:null,whic
    if(isStair(it)){stair3D(F,it,T,z0,top,li);continue}
    if(!FURN3)continue;furn3D(F,it,T,z0,top,li)}
   lightMarkers(F,f,z0,li);if(EQ3)eqMarkers(F,f,z0,li,top);cladFaces(F,f,z0,li,z=>cap?Math.min(z,cap):z);coveFaces(F,f,z0,li);
-  if((which==='both'&&li===1)||which!=='both')for(const r of f.rooms)if(!r.open)F.push({p:r.pts.slice().reverse().map(([x,y])=>[x,y,z0+s.H-.01]),n:[0,0,-1],col:'#efece4',lvl:li,pass:0,a:1,ceil:1,holes:li===0?holesAt(r.pts,z0+s.H-.01):null});
+  if((which==='both'&&li===1)||which!=='both')for(const r of f.rooms)if(!r.open)F.push({p:r.pts.slice().reverse().map(([x,y])=>[x,y,z0+s.H-(li===0?SLABT:.01)]),n:[0,0,-1],col:'#efece4',lvl:li,pass:0,a:1,ceil:1,holes:li===0?holesAt(r.pts,z0+s.H-SLABT):null});
   if(ROOF3&&!cap)for(const r of(f.roofs||[]))if(r.pts&&r.pts.length>2){const s0=F.length;roofFaces(F,r,z0,li);for(let q=s0;q<F.length;q++)F[q].isRoof=1}}
  return F}
 function furn3D(F,it,T,z0,top,li){const d=FURN[it.type]||FURN.box,w=it.w,h=it.h,c=d.c,B=(x0,y0,x1,y1,za,zb,col=c,al=1)=>addBox(F,[T(x0,y0),T(x1,y0),T(x1,y1),T(x0,y1)],z0+za,top(z0+zb),col,li,al),
@@ -3519,7 +3579,7 @@ function renderAll(){for(const b of document.querySelectorAll('#floors button'))
  const lg=$('#leg'),f=cur();if(S.v3)lg.style.display='none';else{lg.style.display='block';const og=S.floor==='OG';let h=`<div><i style="background:#111;outline:2px solid #c2410c;outline-offset:-2px"></i>${og?'Stütze EG + OG (gemeinsam)':'Stütze – läuft ins OG durch'}</div>`;if(og)h+=`<div><i style="background:#fff;border:1.5px solid #111"></i>Stütze nur in dieser Variante</div>${offCols(f).length?'<div><i style="background:#fff;border:1.5px dashed #c2410c"></i>Obere Stütze hier entfernt</div>':''}<div><i style="background:#d4e9f4;border:1px solid #22313a"></i>Glasfront</div>`+'<div><i style="background:#fff;border:1.5px solid #2c2c2a;height:5px"></i>Brüstung / Geländer</div><div><i style="background:repeating-linear-gradient(45deg,#d6e5c4 0 3px,#8fb57c 3px 4px)"></i>Offene Terrasse</div>'+(st().check?'<div><i style="background:#ff6a00;height:4px"></i>Wand ohne Auflager</div>':'');lg.innerHTML=h}
  renderPanel();ctxBadge();if(S.viewOnly)voRender();if(CMP.on)cmpRender();if(S.v3)render3D();else render2D()}
 new ResizeObserver(()=>{if(S.v3)render3D();else applyView()}).observe($('#stage'));
-v53Init();v52Init();setTool('select');renderAll();setView(false);requestAnimationFrame(fit);persist();if(LOADERR)setTimeout(loadErrDlg,60);
+v54Init();v53Init();v52Init();setTool('select');renderAll();setView(false);requestAnimationFrame(fit);persist();if(LOADERR)setTimeout(loadErrDlg,60);
 }
 </script>
 </body>

@@ -71,6 +71,21 @@ async def main():
         q=await ctx.new_page();q.errs=[];q.on('pageerror',lambda e:q.errs.append(str(e)));await q.goto(URL);await q.evaluate("()=>localStorage.clear()");await q.reload();await q.wait_for_timeout(500)
         await q.set_input_files('#fileIn',FIX50);await q.wait_for_timeout(900);J=json.load(open(FIX50))
         s=json.loads(await q.evaluate(K));v0=J['og'][J['ogi']];v1=s['og'][s['ogi']]
+        def pip_(P,x,y):
+            c=False
+            for i in range(len(P)):
+                a,b=P[i],P[i-1]
+                if (a[1]>y)!=(b[1]>y) and x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]:c=not c
+            return c
+        def v54(J):
+            # seit V5.4 einmalig: Deckenleuchten im EG unter OG-Boden, die in der angenommenen Decke (15 cm) lägen, 15 cm tiefer
+            J=json.loads(json.dumps(J));uk=J['settings'].get('H',10)-.5;V=J['og'][J.get('ogi',0)]
+            for k in('lights','apps'):
+                for o in J['EG'].get(k,[]):
+                    q=o['pts'][0] if o.get('pts') else [o.get('x'),o.get('y')]
+                    if (o.get('mount')=='ceil' or (o.get('t')=='strip' and o.get('mount')!='wall')) and o.get('z') is not None and o['z']>uk+1e-9 and q[0] is not None and any(pip_(r['pts'],q[0],q[1]) for r in V['rooms']):o['z']=round(o['z']-.5,3)
+            return J
+        J=v54(J)
         keys=lambda st:json.dumps([st['EG'],[{k:x for k,x in v.items()} for v in st['og']],st['offers'],st.get('climate'),st['qs'],st['elevs'],st['lgroups']],sort_keys=True)
         check('V5.0-Projekt vollständig geöffnet (Geschosse, Varianten, Angebote, Klima, Fragen, Gruppen)',keys(s)==keys({k:x for k,x in J.items() if k!='_snaps'}))
         check('Planstände übernommen',await q.evaluate("()=>__t.snaps().length")==len(J['_snaps']))

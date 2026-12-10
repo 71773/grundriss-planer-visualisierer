@@ -88,7 +88,7 @@ async def main():
     print('== 4 3D: Durchblick von oben und unten ==')
     F=await pg.evaluate("""()=>{__t.S.w3='both';const F=__t.faces3D({w:'both'}),ar=P=>{let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a)/2};
       const v=__t.cur(),h=v.rooms.find(r=>r.name.startsWith('Familienraum')),same=f=>f.p.length===h.pts.length&&f.p.every(q=>h.pts.some(r=>Math.abs(r[0]-q[0])<1e-6&&Math.abs(r[1]-q[1])<1e-6));
-      const fl=F.find(f=>f.floor&&f.lvl===1&&same(f)),ce=F.find(f=>f.ceil&&f.lvl===1&&Math.abs(f.p[0][2]-(__t.st().H-.01))<1e-6&&same(f));
+      const fl=F.find(f=>f.floor&&f.lvl===1&&same(f)),ce=F.find(f=>f.ceil&&f.lvl===1&&Math.abs(f.p[0][2]-(__t.st().H-__t.SLABT))<1e-6&&same(f));/* seit V5.4: Decke über EG = FFB OG − angenommene Deckenstärke */
       return{fl:fl&&fl.holes?fl.holes.reduce((s,x)=>s+ar(x),0):0,ce:ce&&ce.holes?ce.holes.reduce((s,x)=>s+ar(x),0):0,fas:F.filter(f=>f.two&&f.col==='#dcd8cf').length,gl:F.filter(f=>f.pass===1&&f.a===.4&&f.p[0][2]>__t.st().H).length}}""")
     check('OG-Boden (oben) mit Öffnung = Treppenöffnung ∪ Luftraum',near(F['fl'],uni,.02),f"{F['fl']:.2f} ft² (erwartet {uni:.2f})")
     check('Decke von unten mit derselben Öffnung',near(F['ce'],uni,.02),f"{F['ce']:.2f} ft²")
